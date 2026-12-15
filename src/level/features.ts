@@ -73,7 +73,6 @@ export class LevelFeatures {
   private dark = 0;
   private rt?: Phaser.GameObjects.RenderTexture;
   private lightImg?: Phaser.GameObjects.Image;
-  private gateOpened = false;
   boss?: Boss;
   glowUntil = 0;
 
@@ -236,22 +235,32 @@ export class LevelFeatures {
     this.boss?.attach();
   }
 
+  /** Spaltenanfang des ersten Tors rechts von x (jedes Tor gehoert zu den Lampen davor). */
+  private gateFor(x: number): number | null {
+    const cols = new Set<number>();
+    this.host.layer().forEachTile((tile) => {
+      if (tile.index === GATE_TILE) cols.add(tile.x);
+    });
+    const starts = [...cols].filter((c) => !cols.has(c - 1)).sort((a, b) => a - b);
+    return starts.find((c) => (c + 2) * 32 > x) ?? null;
+  }
+
   private lightLamp(l: Phaser.Physics.Arcade.Sprite): void {
     if (l.getData('on')) return;
     l.setData('on', true).setTexture('lamp-on');
     this.lights.push({ x: l.x, y: l.y, r: 190 });
     synth.sfx('checkpoint');
-    const left = this.lamps.filter((x) => !x.getData('on')).length;
+    const gate = this.gateFor(l.x);
+    const group = this.lamps.filter((x) => this.gateFor(x.x) === gate);
+    const left = group.filter((x) => !x.getData('on')).length;
     this.host.hud().flash(left > 0 ? t('hud.lampsLeft', { n: left }) : t('hud.gateOpen'));
-    if (left === 0) this.openGates();
+    if (left === 0 && gate !== null) this.openGate(gate);
   }
 
-  private openGates(): void {
-    if (this.gateOpened) return;
-    this.gateOpened = true;
+  private openGate(col: number): void {
     const layer = this.host.layer();
     layer.forEachTile((tile) => {
-      if (tile.index === GATE_TILE) this.host.breakTile(tile);
+      if (tile.index === GATE_TILE && tile.x >= col && tile.x <= col + 1) this.host.breakTile(tile);
     });
   }
 

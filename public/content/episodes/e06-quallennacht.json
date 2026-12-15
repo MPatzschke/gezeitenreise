@@ -13,7 +13,7 @@
     "rock": "#3a3466",
     "ground": "#6a5a96"
   },
-  "parSeconds": 440,
+  "parSeconds": 165,
   "pearlRatio": 0.65,
   "intro": [
     {

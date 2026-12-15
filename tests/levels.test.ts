@@ -101,6 +101,18 @@ describe('alle zwoelf Episoden', () => {
       expect(unreachable, 'unerreichbare Perlen').toBeLessThanOrEqual(
         Math.ceil(pearls.length * 0.03),
       );
+      // Jedes Tor braucht genau drei Lampen davor (bis zum vorigen Tor), sonst ist es nicht zu oeffnen.
+      const data = level.layers[0]!.data!;
+      const gateCols = new Set<number>();
+      for (let i = 0; i < data.length; i++) if (data[i] === 8) gateCols.add(i % level.width);
+      const gates = [...gateCols].filter((c) => !gateCols.has(c - 1)).sort((a, b) => a - b);
+      const lampX = objs.filter((o) => o.type === 'lamp').map((o) => o.x / 32);
+      let prev = 0;
+      for (const g of gates) {
+        expect(lampX.filter((x) => x > prev && x < g).length, `Lampen vor Tor ${g}`).toBe(3);
+        prev = g + 2;
+      }
+      expect(lampX.length).toBe(gates.length * 3);
       if (ep.boss) expect(objs.some((o) => o.type === 'boss')).toBe(true);
     });
   }

@@ -41,3 +41,5 @@ Eine neue Figur ist nur eine Datei `public/content/characters/<id>.json` plus Ei
 | `song`         | betaeubt Gegner, weckt Muschel-Sprungbretter (`clam`) | `ms`, `r`, `cooldownMs` |
 
 Unbekannte Ids fallen auf `dash` zurueck. Neue Faehigkeiten werden in `src/core/abilities.ts` in die Registry eingetragen. Objekttyp `clam` ist ein Sprungbrett, das nur nach Sirelles Gesang tragt; Perlen mit Eigenschaft `bonus` zaehlen nicht zur Gesamtzahl.
+
+Level 2-12 entstehen aus drei Teilen (Entwurf, umgekehrt gedehnt, nochmals gedehnt), je rund 770-1050 Kacheln. `parSeconds` wird aus der Laenge berechnet (150 px/s inkl. Umwegen). Jedes Tor oeffnet sich, wenn die drei Lampen vor ihm leuchten.

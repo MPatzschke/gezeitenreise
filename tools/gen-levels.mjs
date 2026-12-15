@@ -625,6 +625,45 @@ ep({
 });
 
 // ---------- Zusammenbau ----------
+/**
+ * Verdreifacht die Laenge: Teil 1 wie entworfen, Teil 2 umgekehrt und etwas gedehnt, Teil 3 wieder
+ * in Originalreihenfolge noch weiter gedehnt (jeweils neu gewuerfelt). Die Muscheln verteilen sich
+ * auf alle drei Teile; die Par-Zeit folgt aus der Streckenlaenge.
+ */
+function lengthen(e) {
+  const isShell = (p) => p[0] === 'shellCup' || p[0] === 'shellAlcove';
+  const hasShell = (p) => isShell(p) || (p[0] === 'chamber' && p[2] === 'shell');
+  const bossPart = e.parts.find((p) => p[0] === 'boss');
+  const main = e.parts.filter((p) => p[0] !== 'boss');
+  const moved = [];
+  for (let i = main.length - 1; i >= 0 && moved.length < 2; i--) {
+    if (isShell(main[i])) moved.push(main.splice(i, 1)[0]);
+  }
+  const stretch = (list, f) =>
+    list
+      .filter((p) => !hasShell(p))
+      .map((p) =>
+        typeof p[1] === 'number' && p[0] !== 'checkpoint'
+          ? [p[0], Math.round(p[1] * f), ...p.slice(2)]
+          : p,
+      );
+  const mid = (arr, extra) => {
+    if (extra) arr.splice(Math.floor(arr.length / 2), 0, extra);
+    return arr;
+  };
+  const part2 = mid(stretch([...main].reverse(), 1.15), moved[0]);
+  const part3 = mid(stretch(main, 1.3), moved[1]);
+  const parts = [
+    ...main,
+    ['checkpoint'],
+    ...part2,
+    ['checkpoint'],
+    ...part3,
+    ...(bossPart ? [bossPart] : []),
+  ];
+  return { ...e, parts };
+}
+
 function build(e) {
   const BOSS_LEN = 38;
   let width = 8;
@@ -790,7 +829,8 @@ const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
 const ids = new Set(manifest.episodes.map((m) => m.id));
 const nn = (n) => String(n).padStart(2, '0');
 
-for (const e of E) {
+for (let e of E) {
+  e = lengthen(e);
   seed = 100 + e.n;
   const L = build(e);
   const id = `e${nn(e.n)}`;
@@ -802,7 +842,7 @@ for (const e of E) {
     nameKey: `episode.${e.n}.name`,
     levelFile: `levels/${id}.tmj`,
     theme: e.theme,
-    parSeconds: e.par,
+    parSeconds: Math.round((L.W * 32) / 150 / 5) * 5,
     pearlRatio: e.ratio,
     intro: [
       { speakerKey: 'speaker.narrator', textKey: `ep${e.n}.intro.1` },
