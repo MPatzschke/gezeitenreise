@@ -31,7 +31,7 @@ export class Hud {
     this.time = add(GAME_WIDTH / 2, 10, style(24)).setOrigin(0.5, 0);
     this.buff = add(16, 112, style(18, '#7ee8ff'));
     this.hint = add(GAME_WIDTH / 2, 70, style(22, '#ffe08a')).setOrigin(0.5, 0);
-    this.hint.setWordWrapWidth(GAME_WIDTH - 200).setAlign('center');
+    this.hint.setWordWrapWidth(GAME_WIDTH - 380).setAlign('center');
     this.toast = add(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 80, style(30, '#ffffff'))
       .setOrigin(0.5)
       .setAlpha(0);

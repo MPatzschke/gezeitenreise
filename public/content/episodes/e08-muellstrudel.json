@@ -1,0 +1,35 @@
+{
+  "id": "e08",
+  "number": 8,
+  "nameKey": "episode.8.name",
+  "levelFile": "levels/e08.tmj",
+  "theme": {
+    "sky": "#b9c4a8",
+    "waterTop": "#5a8a6a",
+    "waterDeep": "#1c2f2a",
+    "far": "#4a6a55",
+    "mid": "#6a7a55",
+    "near": "#7a6a44",
+    "rock": "#55604a",
+    "ground": "#8f8a62"
+  },
+  "parSeconds": 450,
+  "pearlRatio": 0.65,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep8.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep8.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep8.outro.1"
+    }
+  ],
+  "boss": null
+}

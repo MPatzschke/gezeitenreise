@@ -2,6 +2,7 @@ name: Deploy
 # develop -> Staging (Cloudflare Pages Preview-Branch), main -> Produktion.
 # Benoetigte Secrets (GitHub > Settings > Secrets): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 on:
+  workflow_dispatch:
   push:
     branches: [develop, main]
 jobs:

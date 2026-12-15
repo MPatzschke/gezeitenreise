@@ -1,0 +1,35 @@
+{
+  "id": "e04",
+  "number": 4,
+  "nameKey": "episode.4.name",
+  "levelFile": "levels/e04.tmj",
+  "theme": {
+    "sky": "#e6f4fb",
+    "waterTop": "#5ab4d6",
+    "waterDeep": "#103a5c",
+    "far": "#3d86a8",
+    "mid": "#6fb0cc",
+    "near": "#cfe9f5",
+    "rock": "#6f8aa6",
+    "ground": "#e9f1f7"
+  },
+  "parSeconds": 400,
+  "pearlRatio": 0.7,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep4.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep4.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep4.outro.1"
+    }
+  ],
+  "boss": null
+}

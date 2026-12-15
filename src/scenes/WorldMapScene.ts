@@ -105,7 +105,7 @@ export class WorldMapScene extends Phaser.Scene {
     button(this, 320, GAME_HEIGHT - 40, 190, 44, t('menu.character'), () =>
       this.scene.start('CharacterSelect'),
     );
-    button(this, GAME_WIDTH / 2 + 190, GAME_HEIGHT - 40, 190, 44, t('menu.feedback'), () => {
+    button(this, GAME_WIDTH / 2 + 40, GAME_HEIGHT - 40, 190, 44, t('menu.feedback'), () => {
       const ep = episodeByNumber(this.selected);
       openFeedback(ep?.id ?? 'karte');
     });

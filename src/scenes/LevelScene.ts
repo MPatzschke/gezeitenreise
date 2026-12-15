@@ -11,7 +11,10 @@ import {
   createCharacterTexture,
   createCommonTextures,
   createEpisodeTextures,
+  createFeatureTextures,
+  createTilesTexture,
 } from '../gfx/placeholders';
+import { LevelFeatures, type Props } from '../level/features';
 import { i18n, save, t } from '../services';
 import { track } from '../services/Analytics';
 import { Hud } from '../ui/Hud';
@@ -25,6 +28,7 @@ interface Zone {
   rect: Phaser.Geom.Rectangle;
   fx: number;
   fy: number;
+  period: number; // 0 = konstant, sonst pulsierend (Wellen, Stromschnellen)
 }
 
 type TiledProps =
@@ -54,6 +58,7 @@ export class LevelScene extends Phaser.Scene {
   private enemies!: Phaser.Physics.Arcade.Group;
   private zones: Zone[] = [];
   private zoneGfx!: Phaser.GameObjects.Graphics;
+  private features!: LevelFeatures;
   private hints: { x: number; y: number; key: string }[] = [];
   private checkpoints: Phaser.Physics.Arcade.Sprite[] = [];
   private bubbleGfx!: Phaser.GameObjects.Image;
@@ -103,6 +108,7 @@ export class LevelScene extends Phaser.Scene {
 
   create(): void {
     createCommonTextures(this);
+    createFeatureTextures(this);
     createEpisodeTextures(this, this.episode);
     const texKey = createCharacterTexture(this, this.character);
     this.rules = DIFFICULTY_RULES[save.data.settings.difficulty];
@@ -116,14 +122,30 @@ export class LevelScene extends Phaser.Scene {
 
     this.buildBackdrop(W, H);
 
-    const tileset = this.map.addTilesetImage('tiles', 'tiles-tex')!;
+    const tilesKey = this.textures.exists('tiles-tex')
+      ? 'tiles-tex'
+      : createTilesTexture(this, this.episode);
+    const tileset = this.map.addTilesetImage('tiles', tilesKey)!;
     this.layer = this.map.createLayer('terrain', tileset, 0, 0)!.setDepth(0);
-    this.layer.setCollisionBetween(1, 4);
+    this.layer.setCollisionBetween(1, 8);
 
     this.physics.world.setBounds(0, 0, W, H);
     this.pickups = this.physics.add.group({ allowGravity: false, immovable: true });
     this.enemies = this.physics.add.group({ allowGravity: false });
     this.zoneGfx = this.add.graphics().setDepth(1);
+    this.features = new LevelFeatures(
+      {
+        scene: this,
+        player: () => this.player,
+        ctrl: () => this.ctrl,
+        hud: () => this.hud,
+        rules: () => this.rules,
+        layer: () => this.layer,
+        hurt: (d) => this.hurt(d),
+        breakTile: (tl) => this.breakTile(tl),
+      },
+      mapProps as Props,
+    );
 
     this.spawnObjects();
 
@@ -151,6 +173,7 @@ export class LevelScene extends Phaser.Scene {
       this.touchEnemy(e as Phaser.Physics.Arcade.Sprite),
     );
     this.physics.add.collider(this.enemies, this.layer);
+    this.features.attach();
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W, H);
@@ -270,7 +293,12 @@ export class LevelScene extends Phaser.Scene {
         case 'current':
         case 'fountain': {
           const rect = new Phaser.Geom.Rectangle(x, y, o.width ?? 0, o.height ?? 0);
-          this.zones.push({ rect, fx: num(p['fx'], 0), fy: num(p['fy'], 0) });
+          this.zones.push({
+            rect,
+            fx: num(p['fx'], 0),
+            fy: num(p['fy'], 0),
+            period: num(p['period'], 0),
+          });
           if (kind === 'fountain') {
             this.add
               .particles(x + rect.width / 2, y + rect.height, 'bubble', {
@@ -288,6 +316,8 @@ export class LevelScene extends Phaser.Scene {
         case 'hint':
           this.hints.push({ x, y, key: String(p['key'] ?? '') });
           break;
+        default:
+          this.features.spawn(kind, x, y, o.width ?? 0, o.height ?? 0, p);
       }
     }
   }
@@ -320,7 +350,7 @@ export class LevelScene extends Phaser.Scene {
       .setData('ox', x)
       .setData('oy', y)
       .setData('dir', 1)
-      .setData('stompable', kind !== 'urchin');
+      .setData('stompable', kind !== 'urchin' && kind !== 'hunter');
     if (kind === 'urchin') body.setImmovable(true);
     if (kind === 'jelly') {
       this.tweens.add({ targets: e, scaleY: 0.85, yoyo: true, repeat: -1, duration: 600 });
@@ -368,11 +398,16 @@ export class LevelScene extends Phaser.Scene {
         const sub = o.getData('sub') as string;
         if (sub === 'shield') this.ctrl.bubbleShield = true;
         if (sub === 'turbo') this.ctrl.turboUntil = now + 6000;
+        if (sub === 'glow') this.features.glowUntil = now + 20000;
         this.hud.flash(t(`powerup.${sub}`));
         synth.sfx('powerup');
         break;
       }
       case 'goal':
+        if (this.features.bossAlive) {
+          this.hud.flash(t('boss.goalLocked'));
+          return;
+        }
         this.finish();
         return;
     }
@@ -475,21 +510,26 @@ export class LevelScene extends Phaser.Scene {
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     // Nach Kollisionen die tatsaechliche Geschwindigkeit uebernehmen.
-    this.ctrl.vel = { x: body.velocity.x, y: body.velocity.y };
+    this.ctrl.syncFromBody(body.velocity.x, body.velocity.y);
 
     const px = this.player.x;
     const py = this.player.y;
     const cur = { x: 0, y: 0 };
     for (const z of this.zones) {
       if (z.rect.contains(px, py)) {
-        cur.x += z.fx;
-        cur.y += z.fy;
+        const k = z.period ? Math.sin((now / z.period) * Math.PI * 2) : 1;
+        cur.x += z.fx * k;
+        cur.y += z.fy * k;
       }
     }
+    const env = this.features.environment(px, py, now);
+    cur.x += env.fx;
+    cur.y += env.fy;
     const input = this.inputMgr.read();
     const wasDashing = this.ctrl.breaking;
     const v = this.ctrl.update(now, dt, input, { inWater: py > this.surfaceY, current: cur });
-    body.setVelocity(v.x, v.y);
+    const brake = env.damp > 0 ? Math.max(0, 1 - 4 * dt) : 1; // Netz: bremst stark
+    body.setVelocity(v.x * brake, v.y * brake);
     if (this.ctrl.breaking && !wasDashing) synth.sfx('dash');
 
     this.player.setFlipX(this.ctrl.facing < 0);
@@ -498,6 +538,7 @@ export class LevelScene extends Phaser.Scene {
     this.player.setTint(this.ctrl.breaking ? 0xffe08a : 0xffffff);
     this.bubbleGfx.setVisible(this.ctrl.bubbleShield).setPosition(px, py);
 
+    this.features.update(now);
     this.updateEnemies();
     this.updateCheckpoints();
     this.drawZones(now);
@@ -537,6 +578,24 @@ export class LevelScene extends Phaser.Scene {
       if (!e.active) continue;
       const kind = e.getData('kind') as string;
       if (kind === 'urchin') continue;
+      if (kind === 'hunter') {
+        const hb = e.body as Phaser.Physics.Arcade.Body;
+        const dx = this.player.x - e.x;
+        const dy = this.player.y - e.y;
+        const d = Math.hypot(dx, dy);
+        const spd = (e.getData('speed') as number) * 1.6;
+        if (
+          d < 300 &&
+          this.player.y > this.surfaceY &&
+          !this.features.covered(this.player.x, this.player.y)
+        ) {
+          hb.setVelocity((dx / d) * spd, (dy / d) * spd);
+          e.setFlipX(dx > 0);
+        } else {
+          hb.setVelocity(0, Math.sin(this.time.now / 500 + e.x) * 15);
+        }
+        continue;
+      }
       const axis = e.getData('axis') as string;
       const range = e.getData('range') as number;
       const speed = e.getData('speed') as number;
@@ -581,8 +640,9 @@ export class LevelScene extends Phaser.Scene {
       const vertical = Math.abs(z.fy) > Math.abs(z.fx);
       g.fillStyle(0xffffff, 0.07).fillRect(z.rect.x, z.rect.y, z.rect.width, z.rect.height);
       g.lineStyle(3, 0xffffff, 0.28);
-      const dirX = Math.sign(z.fx);
-      const dirY = Math.sign(z.fy);
+      const k = z.period ? Math.sin((now / z.period) * Math.PI * 2) : 1;
+      const dirX = Math.sign(z.fx * k);
+      const dirY = Math.sign(z.fy * k);
       const spacing = 48;
       const shift = ((now * 0.12) % spacing) * (vertical ? dirY : dirX);
       const d = vertical ? dirY : dirX;

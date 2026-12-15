@@ -45,6 +45,8 @@ export const EpisodeSchema = z.object({
     far: hex,
     mid: hex,
     near: hex,
+    rock: hex.optional(),
+    ground: hex.optional(),
   }),
   parSeconds: z.number().positive(),
   pearlRatio: z.number().min(0).max(1),

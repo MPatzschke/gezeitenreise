@@ -12,10 +12,15 @@ Datei `public/content/characters/<id>.json` anlegen und in `manifest.json` unter
 
 ## Level-Format (Tiled)
 
-- Kachelsatz `tiles` (4 Kacheln): 1 Fels, 2 Sand, 3 Eis (brechbar), 4 Holz (brechbar). Alle sind fest.
+- Kachelsatz `tiles` (8 Kacheln, Farben je Episode aus `theme.rock` und `theme.ground`): 1 Fels, 2 Boden, 3 Eis (brechbar), 4 Holz (brechbar), 5 Muell, 6 Schlot-Fels, 7 Koralle, 8 Tor (oeffnet sich, wenn alle Lampen leuchten). Alle sind fest.
+- Karteneigenschaft `dark` (0..1): Dunkelheit; Licht kommt von der Figur (Leuchtperle vergroessert es), von `light`-Objekten und von entzuendeten Lampen.
 - Karteneigenschaft `waterSurface` (int, Pixel): Hoehe der Wasseroberflaeche.
-- Ebene `terrain` (Kacheln) und `objects` (Objekte). Objekttypen: `spawn`, `pearl`, `shell`, `heart`, `powerup` (`kind`: shield, turbo), `checkpoint`, `goal`, `enemy` (`kind`: crab, urchin, jelly; `axis`, `range`, `speed`), `current` und `fountain` (Rechteck; `fx`, `fy` in px/s^2), `hint` (`key` = Textschluessel, optional `<key>.touch`).
+- Ebene `terrain` (Kacheln) und `objects` (Objekte). Objekttypen: `spawn`, `pearl`, `shell`, `heart`, `powerup` (`kind`: shield, turbo), `checkpoint`, `goal`, `enemy` (`kind`: crab, urchin, jelly; `axis`, `range`, `speed`), `current` und `fountain` (Rechteck; `fx`, `fy` in px/s^2; optional `period` in ms laesst die Kraft pulsieren), `net` (Rechteck, bremst; Tarkas Sprint zerreisst es), `whirl` (Rechteck, Sog und Drehung, `strength`), `vent` (heisser Schlot, `offset`, `cycle`), `hook` (Pendelhaken, `len`, `amp`, `period`), `cover` (Tang-Versteck), `lamp` und `light` (`r`), `boss` (`kind`: netmaster, lightqueen, trashgiant, greatsuck; `hp`; `attack`: nets, orbs, debris, suction), Gegner `kind` zusaetzlich `hunter` und `gull`, `hint` (`key` = Textschluessel, optional `<key>.touch`).
 
 ## Eigene Grafik
 
 `public/content/assets.json`: `images` und `audio` bilden Schluessel auf Dateipfade ab. Vorhandene Schluessel (z. B. `pearl`, `crab`, `char-kelo`, `tiles-tex`) ersetzen die Platzhalter. Quellen und Lizenzen in `docs/CREDITS.md` eintragen.
+
+## Alle zwoelf Episoden erzeugen
+
+`node tools/gen-e01.mjs` (Episode 1) und `node tools/gen-levels.mjs` (Episoden 2-12, inkl. Episoden-Dateien und Manifest). `npm test` prueft, dass Ziel, Muscheln und fast alle Perlen vom Start aus erreichbar sind.

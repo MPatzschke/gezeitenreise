@@ -1,0 +1,35 @@
+{
+  "id": "e02",
+  "number": 2,
+  "nameKey": "episode.2.name",
+  "levelFile": "levels/e02.tmj",
+  "theme": {
+    "sky": "#cfeedd",
+    "waterTop": "#2aa58a",
+    "waterDeep": "#0b4a42",
+    "far": "#1d7a62",
+    "mid": "#2e9a6c",
+    "near": "#3a7d3a",
+    "rock": "#4f6b52",
+    "ground": "#c9b98a"
+  },
+  "parSeconds": 330,
+  "pearlRatio": 0.7,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep2.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep2.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep2.outro.1"
+    }
+  ],
+  "boss": null
+}

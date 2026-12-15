@@ -1,0 +1,35 @@
+{
+  "id": "e12",
+  "number": 12,
+  "nameKey": "episode.12.name",
+  "levelFile": "levels/e12.tmj",
+  "theme": {
+    "sky": "#bff4ff",
+    "waterTop": "#1fb5d9",
+    "waterDeep": "#0a3a6a",
+    "far": "#1d7fa6",
+    "mid": "#2aa0c4",
+    "near": "#e8c85a",
+    "rock": "#3b6a8a",
+    "ground": "#f0e0a0"
+  },
+  "parSeconds": 560,
+  "pearlRatio": 0.65,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep12.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep12.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep12.outro.1"
+    }
+  ],
+  "boss": "greatsuck"
+}

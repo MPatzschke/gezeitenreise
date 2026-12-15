@@ -91,21 +91,6 @@ export function createCommonTextures(scene: Phaser.Scene): void {
     g.lineStyle(3, 0xffffff, 0.8).strokeEllipse(32, 48, 32, 70);
     g.fillStyle(0x7ee8ff, 0.25).fillEllipse(32, 48, 44, 84);
   });
-  make(scene, 'tiles-tex', 128, 32, (g) => {
-    const tile = (i: number, base: number, dark: number) => {
-      g.fillStyle(base, 1).fillRect(i * 32, 0, 32, 32);
-      g.fillStyle(dark, 1);
-      for (let k = 0; k < 6; k++)
-        g.fillRect(i * 32 + ((k * 11 + i * 5) % 28), (k * 7 + 3) % 28, 4, 3);
-      g.lineStyle(1, dark, 0.8).strokeRect(i * 32 + 0.5, 0.5, 31, 31);
-    };
-    tile(0, 0x5b6e86, 0x3e4d63); // 1 Fels
-    tile(1, 0xe0c58f, 0xc4a468); // 2 Sand
-    tile(2, 0xbfe9f5, 0x8fcfe3); // 3 Eis
-    tile(3, 0x9a6b3f, 0x6b4526); // 4 Holz
-    g.lineStyle(2, 0x6b4526, 1);
-    for (let y = 8; y < 32; y += 8) g.lineBetween(96, y, 128, y);
-  });
 }
 
 /** Figuren-Textur je nach Form und Farben aus den Daten. */
@@ -174,4 +159,140 @@ export function createEpisodeTextures(scene: Phaser.Scene, e: Episode): void {
   parallax(scene, `bg-far-${e.id}`, e.theme.far, 360, 70, 0.55, 1);
   parallax(scene, `bg-mid-${e.id}`, e.theme.mid, 420, 60, 0.6, 2.2);
   parallax(scene, `bg-near-${e.id}`, e.theme.near, 500, 40, 0.7, 4.1);
+}
+
+/** Kachelsatz je Episode (8 Kacheln): Fels, Boden, Eis, Holz, Muell, Schlot, Koralle, Tor. */
+export function createTilesTexture(scene: Phaser.Scene, e: Episode): string {
+  const key = `tiles-${e.id}`;
+  const rock = num(e.theme.rock ?? '#5b6e86');
+  const ground = num(e.theme.ground ?? '#e0c58f');
+  const shade = (c: number, f: number) => {
+    const r = Math.min(255, Math.round(((c >> 16) & 255) * f));
+    const g = Math.min(255, Math.round(((c >> 8) & 255) * f));
+    const b = Math.min(255, Math.round((c & 255) * f));
+    return (r << 16) | (g << 8) | b;
+  };
+  make(scene, key, 256, 32, (g) => {
+    const tile = (i: number, base: number, dark: number) => {
+      g.fillStyle(base, 1).fillRect(i * 32, 0, 32, 32);
+      g.fillStyle(dark, 1);
+      for (let k = 0; k < 6; k++)
+        g.fillRect(i * 32 + ((k * 11 + i * 5) % 28), (k * 7 + 3) % 28, 4, 3);
+      g.lineStyle(1, dark, 0.8).strokeRect(i * 32 + 0.5, 0.5, 31, 31);
+    };
+    tile(0, rock, shade(rock, 0.7));
+    tile(1, ground, shade(ground, 0.82));
+    tile(2, 0xbfe9f5, 0x8fcfe3); // Eis
+    tile(3, 0x9a6b3f, 0x6b4526); // Holz
+    g.lineStyle(2, 0x6b4526, 1);
+    for (let y = 8; y < 32; y += 8) g.lineBetween(96, y, 128, y);
+    tile(4, 0x6d6a55, 0x4a4838); // Muell
+    g.fillStyle(0x9aa5b1, 1)
+      .fillRect(128 + 4, 6, 10, 6)
+      .fillStyle(0xd9a441, 1)
+      .fillRect(128 + 16, 18, 10, 8);
+    tile(5, 0x5a2a2a, 0x3a1818); // Schlot-Fels
+    g.fillStyle(0xff7b3a, 0.8).fillRect(160 + 6, 24, 20, 4);
+    tile(6, 0xd9658a, 0xa8456a); // Koralle
+    tile(7, 0x2b3a67, 0x7ee8ff); // Tor (oeffnet sich durch Lampen)
+    g.lineStyle(2, 0x7ee8ff, 0.9).strokeRect(224 + 4, 4, 24, 24);
+  });
+  return key;
+}
+
+export function createFeatureTextures(scene: Phaser.Scene): void {
+  make(scene, 'kelp', 32, 64, (g) => {
+    g.lineStyle(5, 0x2f9e44, 1);
+    for (const x of [6, 16, 26]) {
+      g.beginPath()
+        .moveTo(x, 64)
+        .lineTo(x + 6, 40)
+        .lineTo(x - 4, 20)
+        .lineTo(x + 3, 0)
+        .strokePath();
+    }
+  });
+  make(scene, 'hook', 24, 30, (g) => {
+    g.lineStyle(5, 0xb8c0cc, 1)
+      .beginPath()
+      .arc(12, 16, 8, Math.PI * 0.1, Math.PI * 1.1)
+      .strokePath();
+    g.fillStyle(0xb8c0cc, 1).fillRect(10, 0, 4, 10).fillTriangle(2, 20, 10, 30, 8, 18);
+  });
+  make(scene, 'hunter', 54, 28, (g) => {
+    g.fillStyle(0x7a2e5a, 1).fillEllipse(24, 14, 44, 22).fillTriangle(40, 14, 54, 2, 54, 26);
+    g.fillStyle(0xffe08a, 1).fillCircle(11, 11, 4);
+    g.fillStyle(0x10222f, 1).fillCircle(10, 11, 2);
+    g.fillStyle(0xffffff, 1).fillTriangle(2, 17, 8, 17, 5, 23).fillTriangle(10, 18, 16, 18, 13, 24);
+  });
+  make(scene, 'gull', 48, 26, (g) => {
+    g.fillStyle(0xf4f4f4, 1).fillEllipse(24, 16, 30, 14);
+    g.fillTriangle(8, 12, 24, 0, 26, 14).fillTriangle(40, 12, 24, 0, 22, 14);
+    g.fillStyle(0xffb703, 1).fillTriangle(2, 14, 10, 12, 10, 18);
+    g.fillStyle(0x10222f, 1).fillCircle(11, 12, 1.5);
+  });
+  make(scene, 'lamp-off', 28, 34, (g) => {
+    g.fillStyle(0x4a5a78, 1).fillRect(12, 14, 4, 20).fillCircle(14, 10, 9);
+  });
+  make(scene, 'lamp-on', 28, 34, (g) => {
+    g.fillStyle(0x4a5a78, 1).fillRect(12, 14, 4, 20);
+    g.fillStyle(0xfff3a3, 0.5).fillCircle(14, 10, 13).fillStyle(0xffffff, 1).fillCircle(14, 10, 8);
+  });
+  make(scene, 'light', 256, 256, (g) => {
+    for (let r = 128; r > 0; r -= 4) g.fillStyle(0xffffff, 0.06).fillCircle(128, 128, r);
+  });
+  make(scene, 'orb', 22, 22, (g) => {
+    g.fillStyle(0xe0aaff, 0.5).fillCircle(11, 11, 10).fillStyle(0xffffff, 1).fillCircle(11, 11, 5);
+  });
+  make(scene, 'net-shot', 30, 30, (g) => {
+    g.lineStyle(2, 0xd9c9a3, 1).strokeCircle(15, 15, 13);
+    g.lineBetween(2, 15, 28, 15)
+      .lineBetween(15, 2, 15, 28)
+      .lineBetween(6, 6, 24, 24)
+      .lineBetween(24, 6, 6, 24);
+  });
+  make(scene, 'debris', 34, 30, (g) => {
+    g.fillStyle(0x6d6a55, 1).fillRect(2, 6, 30, 22).fillStyle(0x9aa5b1, 1).fillRect(6, 10, 10, 6);
+    g.fillStyle(0xd9a441, 1).fillRect(18, 16, 10, 8);
+  });
+  make(scene, 'net', 32, 32, (g) => {
+    g.lineStyle(2, 0xd9c9a3, 0.9);
+    g.lineBetween(0, 0, 32, 32).lineBetween(32, 0, 0, 32).strokeRect(0, 0, 32, 32);
+  });
+  make(scene, 'whirl', 128, 128, (g) => {
+    g.lineStyle(6, 0xffffff, 0.5);
+    for (let arm = 0; arm < 3; arm++) {
+      g.beginPath();
+      for (let i = 0; i < 40; i++) {
+        const a = arm * 2.094 + i * 0.16;
+        const r = 4 + i * 1.5;
+        const x = 64 + Math.cos(a) * r;
+        const y = 64 + Math.sin(a) * r;
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.strokePath();
+    }
+  });
+  make(scene, 'vent', 40, 24, (g) => {
+    g.fillStyle(0x3a1818, 1)
+      .fillTriangle(0, 24, 40, 24, 20, 2)
+      .fillStyle(0xff7b3a, 1)
+      .fillEllipse(20, 5, 14, 5);
+  });
+  const boss = (key: string, body: number, accent: number, eye: number) =>
+    make(scene, key, 170, 130, (g) => {
+      g.fillStyle(body, 1).fillEllipse(85, 70, 150, 100);
+      g.fillStyle(accent, 1)
+        .fillEllipse(85, 96, 120, 36)
+        .fillTriangle(50, 25, 62, 0, 74, 25)
+        .fillTriangle(96, 25, 108, 0, 120, 25);
+      g.fillStyle(0xffffff, 1).fillCircle(60, 60, 16).fillCircle(110, 60, 16);
+      g.fillStyle(eye, 1).fillCircle(64, 62, 8).fillCircle(106, 62, 8);
+      g.lineStyle(4, 0x10222f, 1).lineBetween(58, 100, 112, 100);
+    });
+  boss('boss-netmaster', 0x8c8f99, 0xe8590c, 0x10222f);
+  boss('boss-lightqueen', 0x9d4edd, 0xffd166, 0x10222f);
+  boss('boss-trashgiant', 0x6d6a55, 0x4f772d, 0xe5484d);
+  boss('boss-greatsuck', 0x1d3b6e, 0x7ee8ff, 0xffffff);
 }

@@ -37,4 +37,13 @@ describe('PlayerController', () => {
   it('unbekannte Faehigkeit faellt auf Dash zurueck', () => {
     expect(createAbility({ id: 'gibt-es-nicht', params: {} }).id).toBe('dash');
   });
+  it('ein Stoss geht nicht durch die Koerper-Synchronisation verloren', () => {
+    const c = new PlayerController(stats, createAbility({ id: 'dash', params: {} }));
+    c.impulse(0, -300);
+    c.syncFromBody(0, 50); // Physik meldet noch die alte Geschwindigkeit
+    c.update(1000, 1 / 60, idle, water);
+    expect(c.vel.y).toBeLessThan(-200);
+    c.syncFromBody(0, 10); // naechster Frame: wieder normal
+    expect(c.vel.y).toBe(10);
+  });
 });

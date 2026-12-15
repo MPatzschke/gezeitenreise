@@ -1,0 +1,35 @@
+{
+  "id": "e09",
+  "number": 9,
+  "nameKey": "episode.9.name",
+  "levelFile": "levels/e09.tmj",
+  "theme": {
+    "sky": "#d8e8b8",
+    "waterTop": "#6a9a4a",
+    "waterDeep": "#2a3a1c",
+    "far": "#4a7a3a",
+    "mid": "#5a8a44",
+    "near": "#6a5a34",
+    "rock": "#5a4a34",
+    "ground": "#b8a070"
+  },
+  "parSeconds": 480,
+  "pearlRatio": 0.65,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep9.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep9.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep9.outro.1"
+    }
+  ],
+  "boss": "trashgiant"
+}

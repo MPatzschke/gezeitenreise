@@ -25,6 +25,7 @@ export class PlayerController implements AbilityHost {
   facing = 1;
   bubbleShield = false;
   turboUntil = 0;
+  slowUntil = 0;
   private dashUntil = 0;
   private dashVel: Vec = { x: 0, y: 0 };
   private dashBreaks = false;
@@ -32,6 +33,7 @@ export class PlayerController implements AbilityHost {
   private boostMax: number;
   private prevA = false;
   private prevB = false;
+  private pendingImpulse = false;
 
   constructor(
     private stats: SwimStats,
@@ -57,6 +59,12 @@ export class PlayerController implements AbilityHost {
   impulse(vx: number, vy: number): void {
     this.vel = { x: vx, y: vy };
     this.dashUntil = 0;
+    this.pendingImpulse = true;
+  }
+
+  /** Uebernimmt die tatsaechliche Geschwindigkeit nach Kollisionen, ausser ein Stoss steht aus. */
+  syncFromBody(vx: number, vy: number): void {
+    if (!this.pendingImpulse) this.vel = { x: vx, y: vy };
   }
 
   /** Versucht einen Treffer abzufangen: Faehigkeit oder Luftblasen-Schild. */
@@ -71,6 +79,7 @@ export class PlayerController implements AbilityHost {
 
   update(now: number, dt: number, inp: ControlInput, env: ControlEnv): Vec {
     this.lastNow = now;
+    this.pendingImpulse = false;
     const edgeA = inp.a && !this.prevA;
     const edgeB = inp.b && !this.prevB;
     this.prevA = inp.a;
@@ -90,7 +99,7 @@ export class PlayerController implements AbilityHost {
       return this.vel;
     }
 
-    const turbo = this.turboUntil > now ? TURBO_MULT : 1;
+    const turbo = (this.turboUntil > now ? TURBO_MULT : 1) * (this.slowUntil > now ? 0.45 : 1);
     const base = env.inWater
       ? {
           accel: this.stats.accel * turbo,

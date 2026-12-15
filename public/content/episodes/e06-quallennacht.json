@@ -1,0 +1,35 @@
+{
+  "id": "e06",
+  "number": 6,
+  "nameKey": "episode.6.name",
+  "levelFile": "levels/e06.tmj",
+  "theme": {
+    "sky": "#241a3a",
+    "waterTop": "#2a1f5c",
+    "waterDeep": "#06030f",
+    "far": "#2a1a55",
+    "mid": "#3a2575",
+    "near": "#4a2a7a",
+    "rock": "#3a3466",
+    "ground": "#6a5a96"
+  },
+  "parSeconds": 440,
+  "pearlRatio": 0.65,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep6.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep6.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep6.outro.1"
+    }
+  ],
+  "boss": "lightqueen"
+}
