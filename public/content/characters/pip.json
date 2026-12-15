@@ -1,0 +1,24 @@
+{
+  "id": "pip",
+  "nameKey": "char.pip.name",
+  "descKey": "char.pip.desc",
+  "abilityKey": "char.pip.ability",
+  "unlockedByDefault": false,
+  "price": 120,
+  "shape": "seahorse",
+  "colors": {
+    "body": "#e8590c",
+    "accent": "#ffd166"
+  },
+  "swim": {
+    "accel": 1300,
+    "maxSpeed": 175,
+    "drag": 0.93,
+    "sink": 25,
+    "stroke": 250
+  },
+  "ability": {
+    "id": "grip",
+    "params": {}
+  }
+}

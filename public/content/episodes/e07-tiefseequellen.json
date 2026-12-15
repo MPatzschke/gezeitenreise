@@ -1,0 +1,35 @@
+{
+  "id": "e07",
+  "number": 7,
+  "nameKey": "episode.7.name",
+  "levelFile": "levels/e07.tmj",
+  "theme": {
+    "sky": "#2a1a24",
+    "waterTop": "#27506a",
+    "waterDeep": "#120a1a",
+    "far": "#3a2a4a",
+    "mid": "#5a2a3a",
+    "near": "#7a2a2a",
+    "rock": "#4a3038",
+    "ground": "#6a4a44"
+  },
+  "parSeconds": 195,
+  "pearlRatio": 0.65,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep7.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep7.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep7.outro.1"
+    }
+  ],
+  "boss": null
+}

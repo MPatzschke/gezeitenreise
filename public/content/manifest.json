@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "episodes": [
+    {
+      "id": "e01",
+      "file": "episodes/e01-korallenriff.json"
+    },
+    {
+      "id": "e02",
+      "file": "episodes/e02-tangwald.json"
+    },
+    {
+      "id": "e03",
+      "file": "episodes/e03-hafenwrack.json"
+    },
+    {
+      "id": "e04",
+      "file": "episodes/e04-polarmeer.json"
+    },
+    {
+      "id": "e05",
+      "file": "episodes/e05-stroemungsschlucht.json"
+    },
+    {
+      "id": "e06",
+      "file": "episodes/e06-quallennacht.json"
+    },
+    {
+      "id": "e07",
+      "file": "episodes/e07-tiefseequellen.json"
+    },
+    {
+      "id": "e08",
+      "file": "episodes/e08-muellstrudel.json"
+    },
+    {
+      "id": "e09",
+      "file": "episodes/e09-mangroven.json"
+    },
+    {
+      "id": "e10",
+      "file": "episodes/e10-tiefseegraben.json"
+    },
+    {
+      "id": "e11",
+      "file": "episodes/e11-sturmmeer.json"
+    },
+    {
+      "id": "e12",
+      "file": "episodes/e12-stromherz.json"
+    }
+  ],
+  "characters": [
+    {
+      "id": "kelo",
+      "file": "characters/kelo.json"
+    },
+    {
+      "id": "brinn",
+      "file": "characters/brinn.json"
+    },
+    {
+      "id": "tarka",
+      "file": "characters/tarka.json"
+    },
+    {
+      "id": "pip",
+      "file": "characters/pip.json"
+    },
+    {
+      "id": "nilu",
+      "file": "characters/nilu.json"
+    },
+    {
+      "id": "zaru",
+      "file": "characters/zaru.json"
+    },
+    {
+      "id": "sirelle",
+      "file": "characters/sirelle.json"
+    }
+  ],
+  "locales": ["de"]
+}

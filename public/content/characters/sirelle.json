@@ -1,0 +1,28 @@
+{
+  "id": "sirelle",
+  "nameKey": "char.sirelle.name",
+  "descKey": "char.sirelle.desc",
+  "abilityKey": "char.sirelle.ability",
+  "unlockedByDefault": false,
+  "price": 400,
+  "shape": "mermaid",
+  "colors": {
+    "body": "#2ec4b6",
+    "accent": "#ff8fab"
+  },
+  "swim": {
+    "accel": 900,
+    "maxSpeed": 250,
+    "drag": 0.85,
+    "sink": 40,
+    "stroke": 300
+  },
+  "ability": {
+    "id": "song",
+    "params": {
+      "ms": 3000,
+      "r": 280,
+      "cooldownMs": 5000
+    }
+  }
+}

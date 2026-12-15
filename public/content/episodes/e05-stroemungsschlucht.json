@@ -1,0 +1,35 @@
+{
+  "id": "e05",
+  "number": 5,
+  "nameKey": "episode.5.name",
+  "levelFile": "levels/e05.tmj",
+  "theme": {
+    "sky": "#f3dcc0",
+    "waterTop": "#d8944a",
+    "waterDeep": "#5a2d1c",
+    "far": "#a8683a",
+    "mid": "#c07a45",
+    "near": "#7b3f2b",
+    "rock": "#8a5a3c",
+    "ground": "#d9b88a"
+  },
+  "parSeconds": 225,
+  "pearlRatio": 0.65,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep5.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep5.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep5.outro.1"
+    }
+  ],
+  "boss": null
+}

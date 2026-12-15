@@ -1,0 +1,35 @@
+{
+  "id": "e10",
+  "number": 10,
+  "nameKey": "episode.10.name",
+  "levelFile": "levels/e10.tmj",
+  "theme": {
+    "sky": "#0a1020",
+    "waterTop": "#0e2a4a",
+    "waterDeep": "#02060e",
+    "far": "#0c1c3a",
+    "mid": "#12294a",
+    "near": "#1a2a55",
+    "rock": "#26324f",
+    "ground": "#3a4a66"
+  },
+  "parSeconds": 200,
+  "pearlRatio": 0.65,
+  "intro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep10.intro.1"
+    },
+    {
+      "speakerKey": "speaker.current",
+      "textKey": "ep10.intro.2"
+    }
+  ],
+  "outro": [
+    {
+      "speakerKey": "speaker.narrator",
+      "textKey": "ep10.outro.1"
+    }
+  ],
+  "boss": null
+}

@@ -1,0 +1,8 @@
+name = "gezeitenreise"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-01"
+
+# Feedback-Speicher: KV-Namespace in Cloudflare anlegen und hier die ID eintragen.
+# [[kv_namespaces]]
+# binding = "FEEDBACK"
+# id = "<kv-namespace-id>"

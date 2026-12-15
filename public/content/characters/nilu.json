@@ -1,0 +1,28 @@
+{
+  "id": "nilu",
+  "nameKey": "char.nilu.name",
+  "descKey": "char.nilu.desc",
+  "abilityKey": "char.nilu.ability",
+  "unlockedByDefault": false,
+  "price": 200,
+  "shape": "octopus",
+  "colors": {
+    "body": "#9d4edd",
+    "accent": "#e0aaff"
+  },
+  "swim": {
+    "accel": 850,
+    "maxSpeed": 225,
+    "drag": 0.85,
+    "sink": 50,
+    "stroke": 290
+  },
+  "ability": {
+    "id": "ink",
+    "params": {
+      "ms": 3500,
+      "r": 130,
+      "cooldownMs": 5000
+    }
+  }
+}
