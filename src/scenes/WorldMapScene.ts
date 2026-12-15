@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { mapNodePositions } from '../ui/mapLayout';
 import { synth } from '../audio/synth';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { content, episodeByNumber } from '../content/store';
@@ -50,12 +51,7 @@ export class WorldMapScene extends Phaser.Scene {
       });
 
     // Pfad: leichte Schlangenlinie von links nach rechts
-    for (let i = 0; i < NODES; i++) {
-      this.pos.push({
-        x: 60 + (i * (GAME_WIDTH - 120)) / (NODES - 1),
-        y: 230 + Math.sin(i * 0.9) * 70,
-      });
-    }
+    this.pos = mapNodePositions(GAME_WIDTH, NODES); // create() laeuft bei jedem Besuch neu
     const path = this.add.graphics();
     path.lineStyle(6, 0xffffff, 0.25);
     path.beginPath();
