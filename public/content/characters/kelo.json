@@ -1,0 +1,15 @@
+{
+  "id": "kelo",
+  "nameKey": "char.kelo.name",
+  "descKey": "char.kelo.desc",
+  "abilityKey": "char.kelo.ability",
+  "unlockedByDefault": true,
+  "price": 0,
+  "shape": "turtle",
+  "colors": { "body": "#2f8f6b", "accent": "#7fd1a8" },
+  "swim": { "accel": 720, "maxSpeed": 215, "drag": 0.85, "sink": 60, "stroke": 300 },
+  "ability": {
+    "id": "shell-shield",
+    "params": { "rechargeMs": 8000, "dashSpeed": 320, "dashMs": 240 }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "e01",
+  "number": 1,
+  "nameKey": "episode.1.name",
+  "levelFile": "levels/e01.tmj",
+  "theme": {
+    "sky": "#bfe9ff",
+    "waterTop": "#27b5d6",
+    "waterDeep": "#0b4f78",
+    "far": "#1d7fa6",
+    "mid": "#2a9bb8",
+    "near": "#d9658a"
+  },
+  "parSeconds": 210,
+  "pearlRatio": 0.7,
+  "intro": [
+    { "speakerKey": "speaker.narrator", "textKey": "ep1.intro.1" },
+    { "speakerKey": "speaker.current", "textKey": "ep1.intro.2" },
+    { "speakerKey": "speaker.narrator", "textKey": "ep1.intro.3" }
+  ],
+  "outro": [
+    { "speakerKey": "speaker.current", "textKey": "ep1.outro.1" },
+    { "speakerKey": "speaker.narrator", "textKey": "ep1.outro.2" }
+  ],
+  "boss": null
+}

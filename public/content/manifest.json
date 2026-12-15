@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "episodes": [{ "id": "e01", "file": "episodes/e01-korallenriff.json" }],
+  "characters": [
+    { "id": "kelo", "file": "characters/kelo.json" },
+    { "id": "tarka", "file": "characters/tarka.json" }
+  ],
+  "locales": ["de"]
+}
