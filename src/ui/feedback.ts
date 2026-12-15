@@ -9,7 +9,22 @@ interface FeedbackPayload {
   version: string;
 }
 
+/** Ist ein Repo gesetzt (VITE_FEEDBACK_REPO=owner/name), wird statt der API ein GitHub-Issue geoeffnet. */
+const FEEDBACK_REPO = import.meta.env.VITE_FEEDBACK_REPO as string | undefined;
+
+function openIssue(p: FeedbackPayload): void {
+  const stars = p.rating > 0 ? `${'★'.repeat(p.rating)}${'☆'.repeat(5 - p.rating)}` : '–';
+  const body = `**Episode:** ${p.episode}\n**Bewertung:** ${stars}\n**Version:** ${p.version}\n**Gerät/Browser:** ${navigator.userAgent}\n\n${p.text}`;
+  const title = `Feedback ${p.episode}${p.rating ? ` (${p.rating}/5)` : ''}`;
+  const url = `https://github.com/${FEEDBACK_REPO}/issues/new?labels=feedback&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  window.open(url, '_blank', 'noopener');
+}
+
 async function send(p: FeedbackPayload): Promise<boolean> {
+  if (FEEDBACK_REPO) {
+    openIssue(p);
+    return true;
+  }
   try {
     const res = await fetch('/api/feedback', {
       method: 'POST',
@@ -75,7 +90,7 @@ export function openFeedback(episodeId: string): void {
     'width:100%;box-sizing:border-box;border-radius:8px;border:0;padding:8px;font:inherit;font-size:16px';
 
   const privacy = document.createElement('p');
-  privacy.textContent = t('feedback.privacy');
+  privacy.textContent = t(FEEDBACK_REPO ? 'feedback.privacyGithub' : 'feedback.privacy');
   privacy.style.cssText = 'font-size:12px;opacity:.7;margin:8px 0';
 
   const status = document.createElement('p');

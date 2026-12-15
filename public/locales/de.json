@@ -176,5 +176,6 @@
   "hud.echo": "Echolot: Muscheln werden angezeigt",
   "hud.song": "Gesang!",
   "hud.puff": "Aufgeblasen!",
-  "hint.clam": "Schlafende Muscheln: Sirelles Gesang macht sie zu Sprungbrettern in den Himmel."
+  "hint.clam": "Schlafende Muscheln: Sirelles Gesang macht sie zu Sprungbrettern in den Himmel.",
+  "feedback.privacyGithub": "Es öffnet sich ein GitHub-Eintrag (Issue) zum Absenden. Dafür brauchst du ein GitHub-Konto. Der Eintrag ist öffentlich. Bitte schreib keine persönlichen Daten hinein."
 }
