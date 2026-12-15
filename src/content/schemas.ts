@@ -22,7 +22,7 @@ export const CharacterSchema = z.object({
   abilityKey: z.string(),
   unlockedByDefault: z.boolean(),
   price: z.number().int().min(0).default(0),
-  shape: z.enum(['turtle', 'fish', 'shark', 'seahorse', 'octopus', 'dolphin', 'mermaid']),
+  shape: z.enum(['turtle', 'fish', 'puffer', 'shark', 'seahorse', 'octopus', 'dolphin', 'mermaid']),
   colors: z.object({ body: hex, accent: hex }),
   swim: SwimSchema,
   ability: AbilityDefSchema,

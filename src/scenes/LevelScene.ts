@@ -59,6 +59,9 @@ export class LevelScene extends Phaser.Scene {
   private zones: Zone[] = [];
   private zoneGfx!: Phaser.GameObjects.Graphics;
   private features!: LevelFeatures;
+  private inkClouds: { x: number; y: number; r: number; until: number }[] = [];
+  private echoUntil = 0;
+  private echoGfx!: Phaser.GameObjects.Graphics;
   private hints: { x: number; y: number; key: string }[] = [];
   private checkpoints: Phaser.Physics.Arcade.Sprite[] = [];
   private bubbleGfx!: Phaser.GameObjects.Image;
@@ -90,6 +93,8 @@ export class LevelScene extends Phaser.Scene {
     this.zones = [];
     this.hints = [];
     this.checkpoints = [];
+    this.inkClouds = [];
+    this.echoUntil = 0;
     this.parallaxLayers = [];
     this.pearls = 0;
     this.totalPearls = 0;
@@ -155,6 +160,8 @@ export class LevelScene extends Phaser.Scene {
     this.respawnAt.copy(this.spawn);
 
     this.ctrl = new PlayerController(this.character.swim, createAbility(this.character.ability));
+    this.ctrl.onEffect = (type, ms, r) => this.runEffect(type, ms, r);
+    this.echoGfx = this.add.graphics().setDepth(7);
     this.bubbleGfx = this.add.image(0, 0, 'shield').setDepth(4).setScale(2.4).setVisible(false);
 
     // Kollision mit Gelaende; Holz und Eis brechen beim Sprint (Tarka).
@@ -416,6 +423,12 @@ export class LevelScene extends Phaser.Scene {
 
   private touchEnemy(e: Phaser.Physics.Arcade.Sprite): void {
     if (!e.active || this.finished) return;
+    if (((e.getData('stunUntil') as number | undefined) ?? 0) > this.time.now) return;
+    if (this.ctrl.puffed && e.getData('kind') === 'urchin') {
+      this.ctrl.impulse(Math.sign(this.player.x - e.x) * 340, -120);
+      synth.sfx('stroke');
+      return;
+    }
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
     const eb = e.body as Phaser.Physics.Arcade.Body;
     const stomp = e.getData('stompable') === true && pb.velocity.y > 20 && pb.bottom - eb.top < 20;
@@ -427,6 +440,74 @@ export class LevelScene extends Phaser.Scene {
       return;
     }
     this.hurt(Math.sign(this.player.x - e.x) || 1);
+  }
+
+  private runEffect(type: 'ink' | 'echo' | 'song', ms: number, r: number): void {
+    const now = this.time.now;
+    if (type === 'ink') {
+      this.inkClouds.push({ x: this.player.x, y: this.player.y, r, until: now + ms });
+      const img = this.add
+        .image(this.player.x, this.player.y, 'ink')
+        .setDepth(6)
+        .setDisplaySize(r * 2, r * 2)
+        .setAlpha(0.85);
+      this.tweens.add({
+        targets: img,
+        alpha: 0,
+        delay: ms - 800,
+        duration: 800,
+        onComplete: () => img.destroy(),
+      });
+      synth.sfx('dash');
+    } else if (type === 'echo') {
+      this.echoUntil = now + ms;
+      synth.sfx('powerup');
+    } else {
+      for (const o of this.enemies.getChildren()) {
+        const e = o as Phaser.Physics.Arcade.Sprite;
+        const near = Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) <= r;
+        if (near && e.getData('kind') !== 'urchin') e.setData('stunUntil', now + 3000);
+      }
+      this.features.wakeClams(this.player.x, this.player.y, r * 1.5, now + 8000);
+      synth.sfx('shell');
+    }
+  }
+
+  private inInk(x: number, y: number, now: number): boolean {
+    return this.inkClouds.some(
+      (c) => c.until > now && Phaser.Math.Distance.Between(x, y, c.x, c.y) < c.r,
+    );
+  }
+
+  /** Echolot: pulsierende Ringe um Muscheln im Bild, Pfeile am Rand fuer die ausserhalb. */
+  private drawEcho(now: number): void {
+    const g = this.echoGfx;
+    g.clear();
+    if (this.echoUntil < now) return;
+    const cam = this.cameras.main.worldView;
+    const pulse = (now % 900) / 900;
+    for (const o of this.pickups.getChildren()) {
+      const sp = o as Phaser.Physics.Arcade.Sprite;
+      if (!sp.active || sp.getData('kind') !== 'shell') continue;
+      if (cam.contains(sp.x, sp.y)) {
+        g.lineStyle(3, 0xff7eb6, 1 - pulse).strokeCircle(sp.x, sp.y, 20 + pulse * 50);
+        continue;
+      }
+      const a = Math.atan2(sp.y - cam.centerY, sp.x - cam.centerX);
+      const hw = cam.width / 2 - 30;
+      const hh = cam.height / 2 - 30;
+      const k = Math.min(hw / Math.abs(Math.cos(a) || 1e-6), hh / Math.abs(Math.sin(a) || 1e-6));
+      const px = cam.centerX + Math.cos(a) * k;
+      const py = cam.centerY + Math.sin(a) * k;
+      g.fillStyle(0xff7eb6, 0.9).fillTriangle(
+        px + Math.cos(a) * 16,
+        py + Math.sin(a) * 16,
+        px + Math.cos(a + 2.5) * 12,
+        py + Math.sin(a + 2.5) * 12,
+        px + Math.cos(a - 2.5) * 12,
+        py + Math.sin(a - 2.5) * 12,
+      );
+    }
   }
 
   private hurt(dirAway: number): void {
@@ -534,11 +615,21 @@ export class LevelScene extends Phaser.Scene {
 
     this.player.setFlipX(this.ctrl.facing < 0);
     this.player.setRotation(Phaser.Math.Clamp(v.y / 700, -0.35, 0.35) * this.ctrl.facing);
-    this.player.setAlpha(now < this.invulnUntil ? (Math.floor(now / 100) % 2 ? 0.4 : 1) : 1);
+    this.player.setAlpha(
+      now < this.invulnUntil
+        ? Math.floor(now / 100) % 2
+          ? 0.4
+          : 1
+        : this.inInk(px, py, now)
+          ? 0.5
+          : 1,
+    );
+    this.player.setScale(this.ctrl.puffed ? 1.45 : 1);
     this.player.setTint(this.ctrl.breaking ? 0xffe08a : 0xffffff);
     this.bubbleGfx.setVisible(this.ctrl.bubbleShield).setPosition(px, py);
 
     this.features.update(now);
+    this.drawEcho(now);
     this.updateEnemies();
     this.updateCheckpoints();
     this.drawZones(now);
@@ -577,6 +668,21 @@ export class LevelScene extends Phaser.Scene {
       const e = obj as Phaser.Physics.Arcade.Sprite;
       if (!e.active) continue;
       const kind = e.getData('kind') as string;
+      const now = this.time.now;
+      for (const c of this.inkClouds) {
+        if (c.until > now && Phaser.Math.Distance.Between(e.x, e.y, c.x, c.y) < c.r) {
+          e.setData(
+            'stunUntil',
+            Math.max((e.getData('stunUntil') as number | undefined) ?? 0, now + 300),
+          );
+        }
+      }
+      if (((e.getData('stunUntil') as number | undefined) ?? 0) > now) {
+        (e.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+        e.setTint(0x9fb6ff);
+        continue;
+      }
+      e.clearTint();
       if (kind === 'urchin') continue;
       if (kind === 'hunter') {
         const hb = e.body as Phaser.Physics.Arcade.Body;
@@ -587,7 +693,8 @@ export class LevelScene extends Phaser.Scene {
         if (
           d < 300 &&
           this.player.y > this.surfaceY &&
-          !this.features.covered(this.player.x, this.player.y)
+          !this.features.covered(this.player.x, this.player.y) &&
+          !this.inInk(this.player.x, this.player.y, this.time.now)
         ) {
           hb.setVelocity((dx / d) * spd, (dy / d) * spd);
           e.setFlipX(dx > 0);

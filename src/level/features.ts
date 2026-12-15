@@ -67,6 +67,7 @@ export class LevelFeatures {
   private lights: Light[] = [];
   private hookGroup: Phaser.Physics.Arcade.Group;
   private lampGroup: Phaser.Physics.Arcade.Group;
+  private clamGroup: Phaser.Physics.Arcade.Group;
   private ventGfx: Phaser.GameObjects.Graphics;
   private ropeGfx: Phaser.GameObjects.Graphics;
   private dark = 0;
@@ -84,6 +85,7 @@ export class LevelFeatures {
     this.dark = num(mapProps['dark'], 0);
     this.hookGroup = s.physics.add.group({ allowGravity: false, immovable: true });
     this.lampGroup = s.physics.add.group({ allowGravity: false, immovable: true });
+    this.clamGroup = s.physics.add.group({ allowGravity: false, immovable: true });
     this.ventGfx = s.add.graphics().setDepth(1);
     this.ropeGfx = s.add.graphics().setDepth(1);
     if (this.dark > 0) {
@@ -94,6 +96,18 @@ export class LevelFeatures {
         .setDepth(50);
       this.lightImg = s.make.image({ key: 'light', add: false });
     }
+  }
+
+  /** Sirelles Gesang: Muscheln in Reichweite werden zu Sprungbrettern. */
+  wakeClams(x: number, y: number, r: number, until: number): number {
+    let n = 0;
+    for (const o of this.clamGroup.getChildren()) {
+      const c = o as Phaser.Physics.Arcade.Sprite;
+      if (Phaser.Math.Distance.Between(x, y, c.x, c.y) > r) continue;
+      c.setData('awake', true).setData('until', until).setTexture('clam-open').setAlpha(1);
+      n++;
+    }
+    return n;
   }
 
   /** Im Tang versteckt: Jaeger-Fische verlieren die Spur. */
@@ -113,6 +127,15 @@ export class LevelFeatures {
         const rect = new Phaser.Geom.Rectangle(x, y, w, h);
         const sprite = s.add.tileSprite(x, y, w, h, 'net').setOrigin(0).setAlpha(0.7).setDepth(2);
         this.nets.push({ rect, sprite });
+        return true;
+      }
+      case 'clam': {
+        const c = s.physics.add
+          .sprite(x + w / 2, y + h / 2, 'clam-closed')
+          .setDepth(1)
+          .setAlpha(0.75);
+        this.clamGroup.add(c);
+        (c.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setImmovable(true);
         return true;
       }
       case 'cover': {
@@ -200,6 +223,13 @@ export class LevelFeatures {
     s.physics.add.overlap(pl, this.hookGroup, (_p, hk) =>
       this.host.hurt(Math.sign(pl.x - (hk as Phaser.Physics.Arcade.Sprite).x) || 1),
     );
+    s.physics.add.overlap(pl, this.clamGroup, (_p, c) => {
+      const clam = c as Phaser.Physics.Arcade.Sprite;
+      const pb = pl.body as Phaser.Physics.Arcade.Body;
+      if (!clam.getData('awake') || pb.velocity.y < -30 || pb.bottom > clam.y) return;
+      this.host.ctrl().impulse(this.host.ctrl().vel.x, -1100);
+      synth.sfx('powerup');
+    });
     s.physics.add.overlap(pl, this.lampGroup, (_p, l) =>
       this.lightLamp(l as Phaser.Physics.Arcade.Sprite),
     );
@@ -295,6 +325,12 @@ export class LevelFeatures {
       (h.sprite.body as Phaser.Physics.Arcade.Body).reset(x, y);
       h.sprite.setPosition(x, y).setRotation(-a);
       rope.lineBetween(h.ax, h.ay, x, y - 10);
+    }
+    for (const o of this.clamGroup.getChildren()) {
+      const c = o as Phaser.Physics.Arcade.Sprite;
+      if (c.getData('awake') && (c.getData('until') as number) < now) {
+        c.setData('awake', false).setTexture('clam-closed').setAlpha(0.75);
+      }
     }
     this.boss?.update(now);
     this.drawDarkness(now);

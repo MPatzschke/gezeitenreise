@@ -1,0 +1,27 @@
+{
+  "id": "brinn",
+  "nameKey": "char.brinn.name",
+  "descKey": "char.brinn.desc",
+  "abilityKey": "char.brinn.ability",
+  "unlockedByDefault": true,
+  "price": 0,
+  "shape": "puffer",
+  "colors": {
+    "body": "#f2c94c",
+    "accent": "#fff3b0"
+  },
+  "swim": {
+    "accel": 800,
+    "maxSpeed": 235,
+    "drag": 0.85,
+    "sink": 45,
+    "stroke": 285
+  },
+  "ability": {
+    "id": "puffer",
+    "params": {
+      "ms": 1400,
+      "cooldownMs": 2500
+    }
+  }
+}

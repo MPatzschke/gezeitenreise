@@ -26,6 +26,10 @@ export class PlayerController implements AbilityHost {
   bubbleShield = false;
   turboUntil = 0;
   slowUntil = 0;
+  puffUntil = 0;
+  holding = false;
+  /** Wirkungen, die die Szene umsetzen muss (Tinte, Echolot, Gesang). */
+  onEffect: (type: 'ink' | 'echo' | 'song', ms: number, r: number) => void = () => {};
   private dashUntil = 0;
   private dashVel: Vec = { x: 0, y: 0 };
   private dashBreaks = false;
@@ -53,6 +57,22 @@ export class PlayerController implements AbilityHost {
     this.dashUntil = this.lastNow + ms;
     this.dashBreaks = breaks;
     this.boostMax = Math.max(this.boostMax, speed);
+  }
+
+  puff(ms: number): void {
+    this.puffUntil = this.lastNow + ms;
+  }
+
+  setHold(on: boolean): void {
+    this.holding = on;
+  }
+
+  effect(type: 'ink' | 'echo' | 'song', ms: number, r: number): void {
+    this.onEffect(type, ms, r);
+  }
+
+  get puffed(): boolean {
+    return this.puffUntil > this.lastNow;
   }
 
   /** Stoss von aussen (Abprall, Sprung auf Gegner). */
@@ -85,6 +105,7 @@ export class PlayerController implements AbilityHost {
     this.prevA = inp.a;
     this.prevB = inp.b;
     if (inp.moveX !== 0) this.facing = Math.sign(inp.moveX);
+    this.ability.update?.(now, inp, this);
 
     if (edgeB) {
       const dir =
@@ -92,6 +113,11 @@ export class PlayerController implements AbilityHost {
           ? { x: inp.moveX, y: inp.moveY }
           : { x: this.facing, y: 0 };
       this.ability.onB(this, now, dir);
+    }
+
+    if (this.holding) {
+      this.vel = { x: 0, y: 0 };
+      return this.vel;
     }
 
     if (this.dashUntil > now) {
@@ -104,8 +130,8 @@ export class PlayerController implements AbilityHost {
       ? {
           accel: this.stats.accel * turbo,
           maxSpeed: this.stats.maxSpeed * turbo,
-          drag: this.stats.drag,
-          sink: this.stats.sink,
+          drag: this.puffed ? 0.93 : this.stats.drag,
+          sink: this.puffed ? 0 : this.stats.sink,
         }
       : AIR_SWIM;
 

@@ -56,8 +56,28 @@
       "file": "characters/kelo.json"
     },
     {
+      "id": "brinn",
+      "file": "characters/brinn.json"
+    },
+    {
       "id": "tarka",
       "file": "characters/tarka.json"
+    },
+    {
+      "id": "pip",
+      "file": "characters/pip.json"
+    },
+    {
+      "id": "nilu",
+      "file": "characters/nilu.json"
+    },
+    {
+      "id": "zaru",
+      "file": "characters/zaru.json"
+    },
+    {
+      "id": "sirelle",
+      "file": "characters/sirelle.json"
     }
   ],
   "locales": ["de"]

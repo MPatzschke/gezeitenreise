@@ -47,3 +47,36 @@ describe('PlayerController', () => {
     expect(c.vel.y).toBe(10);
   });
 });
+
+describe('Faehigkeiten der weiteren Figuren', () => {
+  const calls: string[] = [];
+  const host = {
+    startDash: () => calls.push('dash'),
+    puff: () => calls.push('puff'),
+    setHold: (on: boolean) => calls.push(on ? 'hold' : 'release'),
+    effect: (t: string) => calls.push(t),
+  };
+  it.each([
+    ['puffer', 'puff'],
+    ['ink', 'ink'],
+    ['echo', 'echo'],
+    ['song', 'song'],
+  ])('%s loest aus und hat danach Abklingzeit', (id, expected) => {
+    calls.length = 0;
+    const a = createAbility({ id, params: {} });
+    expect(a.id).toBe(id);
+    a.onB(host, 1000, { x: 1, y: 0 });
+    expect(calls).toContain(expected);
+    calls.length = 0;
+    a.onB(host, 1500, { x: 1, y: 0 });
+    expect(calls).toEqual([]);
+    expect(a.ready(1500)).toBeLessThan(1);
+  });
+  it('grip haelt nur solange B gedrueckt ist', () => {
+    calls.length = 0;
+    const a = createAbility({ id: 'grip', params: {} });
+    a.update?.(0, { b: true }, host);
+    a.update?.(10, { b: false }, host);
+    expect(calls).toEqual(['hold', 'release']);
+  });
+});

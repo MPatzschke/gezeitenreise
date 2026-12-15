@@ -219,6 +219,9 @@ const sec = {
     rect(L, x + 3, FL - 3, x + 3, FL - 1, ROCK);
     at(L, 'shell', x, FL - 1);
     L.shells++;
+    // Muschel-Sprungbrett (Sirelle weckt sie) mit Bonus-Perlen darueber
+    at(L, 'clam', x - 5, FL - 0.4);
+    for (let i = 0; i < 4; i++) at(L, 'pearl', x - 5, FL - 4 - i, { props: { bonus: 1 } });
   },
 };
 

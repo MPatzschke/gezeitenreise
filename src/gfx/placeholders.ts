@@ -115,6 +115,47 @@ export function createCharacterTexture(scene: Phaser.Scene, c: Character): strin
         g.fillStyle(0xffffff, 1).fillCircle(14, 18, 3);
         g.fillStyle(0x10222f, 1).fillCircle(13, 18, 1.5);
         break;
+      case 'puffer':
+        g.fillStyle(body, 1).fillCircle(30, 22, 17);
+        g.fillStyle(accent, 1).fillEllipse(30, 30, 24, 10);
+        g.fillStyle(body, 1).fillTriangle(46, 22, 60, 10, 60, 34);
+        g.fillStyle(0xc9a227, 1);
+        for (let i = 0; i < 7; i++) g.fillCircle(18 + i * 5, 14 + (i % 2) * 4, 1.8);
+        g.fillStyle(0xffffff, 1).fillCircle(21, 18, 5);
+        g.fillStyle(0x10222f, 1).fillCircle(20, 18, 2.5);
+        break;
+      case 'seahorse':
+        g.fillStyle(body, 1)
+          .fillEllipse(30, 14, 22, 18)
+          .fillEllipse(32, 28, 14, 22)
+          .fillEllipse(36, 36, 10, 6);
+        g.fillStyle(accent, 1).fillRect(16, 12, 12, 5).fillTriangle(24, 4, 34, 0, 36, 8);
+        g.fillStyle(0xffffff, 1).fillCircle(28, 10, 3.5);
+        g.fillStyle(0x10222f, 1).fillCircle(28, 10, 1.7);
+        break;
+      case 'octopus':
+        g.fillStyle(body, 1);
+        for (let i = 0; i < 5; i++) g.fillEllipse(14 + i * 9, 34, 7, 14);
+        g.fillEllipse(32, 16, 34, 28);
+        g.fillStyle(accent, 1).fillCircle(24, 10, 3).fillCircle(38, 8, 2.5);
+        g.fillStyle(0xffffff, 1).fillCircle(25, 18, 5).fillCircle(39, 18, 5);
+        g.fillStyle(0x10222f, 1).fillCircle(26, 19, 2.5).fillCircle(40, 19, 2.5);
+        break;
+      case 'dolphin':
+        g.fillStyle(body, 1).fillEllipse(30, 22, 52, 20);
+        g.fillTriangle(52, 20, 62, 6, 62, 32).fillTriangle(26, 14, 34, 0, 38, 14);
+        g.fillStyle(accent, 1).fillEllipse(24, 27, 36, 8);
+        g.fillStyle(body, 1).fillEllipse(8, 24, 14, 6);
+        g.fillStyle(0xffffff, 1).fillCircle(15, 17, 3);
+        g.fillStyle(0x10222f, 1).fillCircle(14, 17, 1.6);
+        break;
+      case 'mermaid':
+        g.fillStyle(body, 1).fillEllipse(40, 26, 40, 14).fillTriangle(56, 26, 64, 10, 64, 38);
+        g.fillStyle(0xffd9c2, 1).fillEllipse(18, 22, 14, 16).fillCircle(12, 12, 8);
+        g.fillStyle(accent, 1).fillEllipse(8, 18, 8, 22).fillEllipse(16, 6, 14, 6);
+        g.fillStyle(0xffffff, 1).fillCircle(14, 12, 2.2);
+        g.fillStyle(0x10222f, 1).fillCircle(14, 12, 1.1);
+        break;
       default:
         g.fillStyle(body, 1).fillEllipse(28, 22, 44, 28);
         g.fillTriangle(46, 22, 62, 8, 62, 36);
@@ -211,6 +252,20 @@ export function createFeatureTextures(scene: Phaser.Scene): void {
         .lineTo(x + 3, 0)
         .strokePath();
     }
+  });
+  make(scene, 'clam-closed', 64, 30, (g) => {
+    g.fillStyle(0x8a6a8f, 1)
+      .fillEllipse(32, 20, 60, 22)
+      .fillStyle(0x5e4663, 1)
+      .fillRect(2, 18, 60, 3);
+  });
+  make(scene, 'clam-open', 64, 40, (g) => {
+    g.fillStyle(0xff7eb6, 1).fillEllipse(32, 30, 60, 14);
+    g.fillStyle(0xc2487f, 1).fillTriangle(2, 28, 12, 4, 32, 26).fillTriangle(62, 28, 52, 4, 32, 26);
+    g.fillStyle(0xf4f1e8, 1).fillCircle(32, 24, 7);
+  });
+  make(scene, 'ink', 128, 128, (g) => {
+    for (let r = 60; r > 0; r -= 6) g.fillStyle(0x2a1055, 0.1).fillCircle(64, 64, r);
   });
   make(scene, 'hook', 24, 30, (g) => {
     g.lineStyle(5, 0xb8c0cc, 1)

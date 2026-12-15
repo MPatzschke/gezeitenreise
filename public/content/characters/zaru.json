@@ -1,0 +1,27 @@
+{
+  "id": "zaru",
+  "nameKey": "char.zaru.name",
+  "descKey": "char.zaru.desc",
+  "abilityKey": "char.zaru.ability",
+  "unlockedByDefault": false,
+  "price": 300,
+  "shape": "dolphin",
+  "colors": {
+    "body": "#4895ef",
+    "accent": "#bde0fe"
+  },
+  "swim": {
+    "accel": 1000,
+    "maxSpeed": 290,
+    "drag": 0.85,
+    "sink": 40,
+    "stroke": 460
+  },
+  "ability": {
+    "id": "echo",
+    "params": {
+      "ms": 4000,
+      "cooldownMs": 5000
+    }
+  }
+}

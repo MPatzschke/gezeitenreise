@@ -1,3 +1,4 @@
+import { createAbility } from '../src/core/abilities';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
@@ -54,5 +55,34 @@ describe('Inhalte (Daten statt Code)', () => {
 
   it('alle Episodennamen 1-12 sind uebersetzt', () => {
     for (let n = 1; n <= 12; n++) expect(locale[`episode.${n}.name`]).toBeDefined();
+  });
+});
+
+describe('Figuren', () => {
+  const m = ManifestSchema.parse(JSON.parse(readFileSync('public/content/manifest.json', 'utf8')));
+  const de = JSON.parse(readFileSync('public/locales/de.json', 'utf8')) as Record<string, string>;
+  it('sieben Figuren, drei davon von Anfang an frei', () => {
+    expect(m.characters.map((c) => c.id)).toEqual([
+      'kelo',
+      'brinn',
+      'tarka',
+      'pip',
+      'nilu',
+      'zaru',
+      'sirelle',
+    ]);
+    const free = m.characters.filter(
+      (c) => JSON.parse(readFileSync(`public/content/${c.file}`, 'utf8')).unlockedByDefault,
+    );
+    expect(free.map((c) => c.id)).toEqual(['kelo', 'brinn', 'tarka']);
+  });
+  it('alle Figuren sind gueltig, bekannt und haben Texte', () => {
+    for (const c of m.characters) {
+      const ch = CharacterSchema.parse(
+        JSON.parse(readFileSync(`public/content/${c.file}`, 'utf8')),
+      );
+      for (const k of [ch.nameKey, ch.descKey, ch.abilityKey]) expect(de[k], k).toBeTruthy();
+      expect(createAbility(ch.ability).id, ch.id).toBe(ch.ability.id);
+    }
   });
 });
