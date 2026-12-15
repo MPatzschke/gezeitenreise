@@ -18,6 +18,13 @@ jobs:
       - run: npm run build
         env:
           VITE_SHOP_ENABLED: 'false'
+      - name: Cloudflare-Projekt anlegen (nur beim ersten Mal noetig)
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create gezeitenreise --production-branch=main
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
