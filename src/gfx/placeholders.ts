@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import type { Character, Episode } from '../content/schemas';
-
-const num = (hex: string): number => parseInt(hex.slice(1), 16);
+import { drawCharacter, drawCommonArt, drawDot, drawParallax, drawTiles } from './art';
 
 function make(
   scene: Phaser.Scene,
@@ -19,6 +18,8 @@ function make(
 
 /** Platzhalter-Texturen zur Laufzeit, keine Binaerdateien noetig. */
 export function createCommonTextures(scene: Phaser.Scene): void {
+  drawCommonArt(scene);
+  drawDot(scene);
   make(scene, 'bubble', 16, 16, (g) => {
     g.fillStyle(0xffffff, 0.3).fillCircle(8, 8, 7);
     g.lineStyle(1, 0xffffff, 0.7).strokeCircle(8, 8, 7);
@@ -95,150 +96,18 @@ export function createCommonTextures(scene: Phaser.Scene): void {
 
 /** Figuren-Textur je nach Form und Farben aus den Daten. */
 export function createCharacterTexture(scene: Phaser.Scene, c: Character): string {
-  const key = `char-${c.id}`;
-  const body = num(c.colors.body);
-  const accent = num(c.colors.accent);
-  make(scene, key, 64, 40, (g) => {
-    switch (c.shape) {
-      case 'turtle':
-        g.fillStyle(0x9bd18b, 1).fillEllipse(14, 34, 16, 8).fillEllipse(42, 34, 16, 8);
-        g.fillStyle(body, 1).fillEllipse(30, 22, 44, 28);
-        g.fillStyle(accent, 1).fillCircle(22, 20, 5).fillCircle(34, 20, 5).fillCircle(28, 28, 4);
-        g.fillStyle(0x9bd18b, 1).fillCircle(54, 20, 8);
-        g.fillStyle(0xffffff, 1).fillCircle(57, 18, 3);
-        g.fillStyle(0x10222f, 1).fillCircle(58, 18, 1.5);
-        break;
-      case 'shark':
-        g.fillStyle(body, 1).fillEllipse(30, 22, 54, 20);
-        g.fillTriangle(48, 22, 62, 8, 62, 36).fillTriangle(24, 14, 34, 2, 36, 14);
-        g.fillStyle(accent, 1).fillEllipse(26, 26, 36, 8);
-        g.fillStyle(0xffffff, 1).fillCircle(14, 18, 3);
-        g.fillStyle(0x10222f, 1).fillCircle(13, 18, 1.5);
-        break;
-      case 'puffer':
-        g.fillStyle(body, 1).fillCircle(30, 22, 17);
-        g.fillStyle(accent, 1).fillEllipse(30, 30, 24, 10);
-        g.fillStyle(body, 1).fillTriangle(46, 22, 60, 10, 60, 34);
-        g.fillStyle(0xc9a227, 1);
-        for (let i = 0; i < 7; i++) g.fillCircle(18 + i * 5, 14 + (i % 2) * 4, 1.8);
-        g.fillStyle(0xffffff, 1).fillCircle(21, 18, 5);
-        g.fillStyle(0x10222f, 1).fillCircle(20, 18, 2.5);
-        break;
-      case 'seahorse':
-        g.fillStyle(body, 1)
-          .fillEllipse(30, 14, 22, 18)
-          .fillEllipse(32, 28, 14, 22)
-          .fillEllipse(36, 36, 10, 6);
-        g.fillStyle(accent, 1).fillRect(16, 12, 12, 5).fillTriangle(24, 4, 34, 0, 36, 8);
-        g.fillStyle(0xffffff, 1).fillCircle(28, 10, 3.5);
-        g.fillStyle(0x10222f, 1).fillCircle(28, 10, 1.7);
-        break;
-      case 'octopus':
-        g.fillStyle(body, 1);
-        for (let i = 0; i < 5; i++) g.fillEllipse(14 + i * 9, 34, 7, 14);
-        g.fillEllipse(32, 16, 34, 28);
-        g.fillStyle(accent, 1).fillCircle(24, 10, 3).fillCircle(38, 8, 2.5);
-        g.fillStyle(0xffffff, 1).fillCircle(25, 18, 5).fillCircle(39, 18, 5);
-        g.fillStyle(0x10222f, 1).fillCircle(26, 19, 2.5).fillCircle(40, 19, 2.5);
-        break;
-      case 'dolphin':
-        g.fillStyle(body, 1).fillEllipse(30, 22, 52, 20);
-        g.fillTriangle(52, 20, 62, 6, 62, 32).fillTriangle(26, 14, 34, 0, 38, 14);
-        g.fillStyle(accent, 1).fillEllipse(24, 27, 36, 8);
-        g.fillStyle(body, 1).fillEllipse(8, 24, 14, 6);
-        g.fillStyle(0xffffff, 1).fillCircle(15, 17, 3);
-        g.fillStyle(0x10222f, 1).fillCircle(14, 17, 1.6);
-        break;
-      case 'mermaid':
-        g.fillStyle(body, 1).fillEllipse(40, 26, 40, 14).fillTriangle(56, 26, 64, 10, 64, 38);
-        g.fillStyle(0xffd9c2, 1).fillEllipse(18, 22, 14, 16).fillCircle(12, 12, 8);
-        g.fillStyle(accent, 1).fillEllipse(8, 18, 8, 22).fillEllipse(16, 6, 14, 6);
-        g.fillStyle(0xffffff, 1).fillCircle(14, 12, 2.2);
-        g.fillStyle(0x10222f, 1).fillCircle(14, 12, 1.1);
-        break;
-      default:
-        g.fillStyle(body, 1).fillEllipse(28, 22, 44, 28);
-        g.fillTriangle(46, 22, 62, 8, 62, 36);
-        g.fillStyle(accent, 1).fillEllipse(26, 30, 28, 8);
-        g.fillStyle(0xffffff, 1).fillCircle(14, 18, 4);
-        g.fillStyle(0x10222f, 1).fillCircle(13, 18, 2);
-    }
-  });
-  return key;
-}
-
-/** Parallax-Ebene: wiederholbare Huegelsilhouette (Periode = Texturbreite). */
-function parallax(
-  scene: Phaser.Scene,
-  key: string,
-  color: string,
-  baseY: number,
-  amp: number,
-  alpha: number,
-  seed: number,
-): void {
-  const W = 480;
-  const H = 540;
-  make(scene, key, W, H, (g) => {
-    const pts: Phaser.Math.Vector2[] = [];
-    for (let x = 0; x <= W; x += 8) {
-      const a = (x / W) * Math.PI * 2;
-      const y =
-        baseY -
-        amp *
-          (0.6 * Math.sin(a * 2 + seed) +
-            0.3 * Math.sin(a * 5 + seed * 2) +
-            0.1 * Math.sin(a * 11));
-      pts.push(new Phaser.Math.Vector2(x, y));
-    }
-    pts.push(new Phaser.Math.Vector2(W, H), new Phaser.Math.Vector2(0, H));
-    g.fillStyle(num(color), alpha).fillPoints(pts, true);
-  });
+  return drawCharacter(scene, c);
 }
 
 export function createEpisodeTextures(scene: Phaser.Scene, e: Episode): void {
-  parallax(scene, `bg-far-${e.id}`, e.theme.far, 360, 70, 0.55, 1);
-  parallax(scene, `bg-mid-${e.id}`, e.theme.mid, 420, 60, 0.6, 2.2);
-  parallax(scene, `bg-near-${e.id}`, e.theme.near, 500, 40, 0.7, 4.1);
+  drawParallax(scene, `bg-far-${e.id}`, e.theme.far, 360, 70, 0.6, 1, 'spires');
+  drawParallax(scene, `bg-mid-${e.id}`, e.theme.mid, 420, 60, 0.7, 2.2, 'coral');
+  drawParallax(scene, `bg-near-${e.id}`, e.theme.near, 500, 40, 0.85, 4.1, 'kelp');
 }
 
 /** Kachelsatz je Episode (8 Kacheln): Fels, Boden, Eis, Holz, Muell, Schlot, Koralle, Tor. */
 export function createTilesTexture(scene: Phaser.Scene, e: Episode): string {
-  const key = `tiles-${e.id}`;
-  const rock = num(e.theme.rock ?? '#5b6e86');
-  const ground = num(e.theme.ground ?? '#e0c58f');
-  const shade = (c: number, f: number) => {
-    const r = Math.min(255, Math.round(((c >> 16) & 255) * f));
-    const g = Math.min(255, Math.round(((c >> 8) & 255) * f));
-    const b = Math.min(255, Math.round((c & 255) * f));
-    return (r << 16) | (g << 8) | b;
-  };
-  make(scene, key, 256, 32, (g) => {
-    const tile = (i: number, base: number, dark: number) => {
-      g.fillStyle(base, 1).fillRect(i * 32, 0, 32, 32);
-      g.fillStyle(dark, 1);
-      for (let k = 0; k < 6; k++)
-        g.fillRect(i * 32 + ((k * 11 + i * 5) % 28), (k * 7 + 3) % 28, 4, 3);
-      g.lineStyle(1, dark, 0.8).strokeRect(i * 32 + 0.5, 0.5, 31, 31);
-    };
-    tile(0, rock, shade(rock, 0.7));
-    tile(1, ground, shade(ground, 0.82));
-    tile(2, 0xbfe9f5, 0x8fcfe3); // Eis
-    tile(3, 0x9a6b3f, 0x6b4526); // Holz
-    g.lineStyle(2, 0x6b4526, 1);
-    for (let y = 8; y < 32; y += 8) g.lineBetween(96, y, 128, y);
-    tile(4, 0x6d6a55, 0x4a4838); // Muell
-    g.fillStyle(0x9aa5b1, 1)
-      .fillRect(128 + 4, 6, 10, 6)
-      .fillStyle(0xd9a441, 1)
-      .fillRect(128 + 16, 18, 10, 8);
-    tile(5, 0x5a2a2a, 0x3a1818); // Schlot-Fels
-    g.fillStyle(0xff7b3a, 0.8).fillRect(160 + 6, 24, 20, 4);
-    tile(6, 0xd9658a, 0xa8456a); // Koralle
-    tile(7, 0x2b3a67, 0x7ee8ff); // Tor (oeffnet sich durch Lampen)
-    g.lineStyle(2, 0x7ee8ff, 0.9).strokeRect(224 + 4, 4, 24, 24);
-  });
-  return key;
+  return drawTiles(scene, `tiles-${e.id}`, e.theme.rock ?? '#5b6e86', e.theme.ground ?? '#e0c58f');
 }
 
 export function createFeatureTextures(scene: Phaser.Scene): void {

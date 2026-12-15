@@ -7,6 +7,7 @@ import { createAbility } from '../core/abilities';
 import { InputManager } from '../core/InputManager';
 import { PlayerController } from '../core/PlayerController';
 import { computeStars, DIFFICULTY_RULES } from '../core/rules';
+import { drawRays, drawVignette } from '../gfx/art';
 import {
   createCharacterTexture,
   createCommonTextures,
@@ -228,6 +229,32 @@ export class LevelScene extends Phaser.Scene {
     mk(`bg-far-${this.episode.id}`, 0.15, 0.08, -11);
     mk(`bg-mid-${this.episode.id}`, 0.3, 0.12, -10);
     mk(`bg-near-${this.episode.id}`, 0.5, 0.18, -9);
+    this.add
+      .tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, drawRays(this))
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(-8)
+      .setAlpha(num(props(this.map.properties as TiledProps)['dark'], 0) > 0 ? 0 : 0.13)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    this.add
+      .image(0, 0, drawVignette(this, GAME_WIDTH, GAME_HEIGHT))
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(4);
+    // Plankton: winzige treibende Lichtpunkte im Wasser
+    this.add
+      .particles(0, 0, 'dot', {
+        x: { min: 0, max: GAME_WIDTH },
+        y: { min: 0, max: GAME_HEIGHT },
+        lifespan: 6000,
+        speedX: { min: -12, max: 12 },
+        speedY: { min: -10, max: 6 },
+        scale: { min: 0.3, max: 0.9 },
+        alpha: { start: 0, end: 0, ease: (t: number) => Math.sin(t * Math.PI) * 0.6 },
+        frequency: 160,
+      })
+      .setScrollFactor(0.7)
+      .setDepth(3);
 
     // Wasserlinie mit Wellen
     const wave = this.add.graphics().setDepth(2);
@@ -614,7 +641,9 @@ export class LevelScene extends Phaser.Scene {
     if (this.ctrl.breaking && !wasDashing) synth.sfx('dash');
 
     this.player.setFlipX(this.ctrl.facing < 0);
-    this.player.setRotation(Phaser.Math.Clamp(v.y / 700, -0.35, 0.35) * this.ctrl.facing);
+    const spd = Math.hypot(v.x, v.y);
+    const wag = Math.sin(now / 95) * 0.07 * Math.min(1, spd / 160);
+    this.player.setRotation(Phaser.Math.Clamp(v.y / 700, -0.35, 0.35) * this.ctrl.facing + wag);
     this.player.setAlpha(
       now < this.invulnUntil
         ? Math.floor(now / 100) % 2
@@ -624,7 +653,10 @@ export class LevelScene extends Phaser.Scene {
           ? 0.5
           : 1,
     );
-    this.player.setScale(this.ctrl.puffed ? 1.45 : 1);
+    const base = this.ctrl.puffed ? 1.45 : 1;
+    const breathe = 1 + Math.sin(now / 420) * 0.025;
+    const stretch = 1 + Math.min(0.1, spd / 3000);
+    this.player.setScale(base * stretch * breathe, (base * breathe) / stretch);
     this.player.setTint(this.ctrl.breaking ? 0xffe08a : 0xffffff);
     this.bubbleGfx.setVisible(this.ctrl.bubbleShield).setPosition(px, py);
 

@@ -6,3 +6,6 @@ Fremde Assets werden hier mit Quelle und Lizenz (nur CC0 oder gleichwertig) eing
 | Asset        | Quelle | Lizenz |
 | ------------ | ------ | ------ |
 | (noch keine) |        |        |
+
+## Grafik
+Alle Figuren, Gegner, Kacheln und Hintergruende werden zur Laufzeit in `src/gfx/art.ts` gezeichnet (Canvas 2D), eigene Arbeit ohne fremde Assets. Echte Bilder koennen jederzeit ueber `assets.json` einzelne Texturen ersetzen.
