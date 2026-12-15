@@ -56,7 +56,7 @@ export function openFeedback(episodeId: string): void {
     'position:fixed;inset:0;background:rgba(2,20,32,.8);display:flex;align-items:center;justify-content:center;z-index:50;font-family:system-ui,sans-serif';
   const box = document.createElement('div');
   box.style.cssText =
-    'background:#0b3a58;color:#fff;border-radius:16px;padding:20px;width:min(440px,92vw);box-shadow:0 8px 40px #0008';
+    'background:#0b3a58;color:#fff;border-radius:16px;padding:16px 20px;width:min(440px,92vw);max-height:90dvh;overflow:auto;box-sizing:border-box;box-shadow:0 8px 40px #0008';
   let rating = 0;
 
   const h = document.createElement('h2');
@@ -67,7 +67,7 @@ export function openFeedback(episodeId: string): void {
   sub.style.cssText = 'margin:0 0 12px;opacity:.8;font-size:14px';
 
   const stars = document.createElement('div');
-  stars.style.cssText = 'font-size:34px;margin-bottom:10px;cursor:pointer';
+  stars.style.cssText = 'font-size:40px;margin-bottom:8px;cursor:pointer;letter-spacing:6px';
   const starEls: HTMLSpanElement[] = [];
   for (let i = 1; i <= 5; i++) {
     const s = document.createElement('span');
@@ -84,7 +84,7 @@ export function openFeedback(episodeId: string): void {
 
   const ta = document.createElement('textarea');
   ta.maxLength = 1500;
-  ta.rows = 5;
+  ta.rows = window.innerHeight < 500 ? 3 : 5;
   ta.placeholder = t('feedback.placeholder');
   ta.style.cssText =
     'width:100%;box-sizing:border-box;border-radius:8px;border:0;padding:8px;font:inherit;font-size:16px';
@@ -101,7 +101,7 @@ export function openFeedback(episodeId: string): void {
   const mk = (label: string, primary: boolean) => {
     const b = document.createElement('button');
     b.textContent = label;
-    b.style.cssText = `border:0;border-radius:10px;padding:10px 16px;font-size:16px;cursor:pointer;background:${primary ? '#ff9f43' : '#ffffff22'};color:${primary ? '#10222f' : '#fff'}`;
+    b.style.cssText = `border:0;border-radius:10px;padding:14px 20px;min-height:48px;font-size:17px;cursor:pointer;background:${primary ? '#ff9f43' : '#ffffff22'};color:${primary ? '#10222f' : '#fff'}`;
     return b;
   };
   const cancel = mk(t('feedback.cancel'), false);

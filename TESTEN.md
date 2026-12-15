@@ -10,6 +10,13 @@
 - Bedienung: Pfeiltasten/WASD, Leertaste oder Z = Schwimmstoss, Shift oder X = Faehigkeit, ESC = Pause. Controller und Touch gehen auch.
 - Es gibt keine Kaeufe und keine Werbung. Es werden keine Daten an Dritte gesendet.
 
+## Am Handy
+
+- Querformat nutzen (im Hochformat kommt ein Hinweis). Am Android-Handy gibt es oben rechts im Menue einen Vollbild-Knopf.
+- Am iPhone: Teilen-Symbol > "Zum Home-Bildschirm", dann startet das Spiel ohne Browserleiste im Vollbild.
+- Steuerung: linker Daumen = Schwimmen (Stick erscheint, wo du tippst), rechts der grosse Knopf = Schwimmstoss, der orange Blitz = Faehigkeit, oben rechts Pause.
+- Geht die Seite in den Hintergrund oder drehst du ins Hochformat, pausiert das Spiel.
+
 ## Feedback
 
 Im Spiel auf **Feedback** tippen. Es oeffnet sich ein GitHub-Eintrag (Issue, dafuer braucht man ein GitHub-Konto). Alternativ direkt an die Betreiber schreiben.

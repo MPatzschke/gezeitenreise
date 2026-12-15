@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, isTouchDevice } from '../config';
 
 export interface TouchState {
   moveX: number;
@@ -8,7 +8,7 @@ export interface TouchState {
   b: boolean;
 }
 
-const STICK_R = 70;
+const STICK_R = 80;
 
 /** Virtueller Stick (links, schwebend) und zwei Tasten (rechts). Sichtbar erst bei Touch. */
 export class TouchControls {
@@ -22,9 +22,9 @@ export class TouchControls {
   private knob = new Phaser.Math.Vector2();
   private shown = false;
 
-  private readonly A = { x: GAME_WIDTH - 80, y: GAME_HEIGHT - 110, r: 54 };
-  private readonly B = { x: GAME_WIDTH - 200, y: GAME_HEIGHT - 70, r: 46 };
-  private readonly P = { x: GAME_WIDTH - 40, y: 40, r: 26 };
+  private readonly A = { x: GAME_WIDTH - 92, y: GAME_HEIGHT - 112, r: 62 };
+  private readonly B = { x: GAME_WIDTH - 218, y: GAME_HEIGHT - 72, r: 52 };
+  private readonly P = { x: GAME_WIDTH - 46, y: 46, r: 32 };
 
   constructor(scene: Phaser.Scene) {
     scene.input.addPointer(2);
@@ -39,7 +39,7 @@ export class TouchControls {
       scene.input.off('pointerup', this.up, this);
       scene.input.off('pointerupoutside', this.up, this);
     });
-    if (scene.sys.game.device.input.touch) this.show();
+    if (isTouchDevice) this.show();
   }
 
   private show(): void {
@@ -48,7 +48,7 @@ export class TouchControls {
   }
 
   private hit(c: { x: number; y: number; r: number }, p: Phaser.Input.Pointer): boolean {
-    return Phaser.Math.Distance.Between(c.x, c.y, p.x, p.y) <= c.r + 12;
+    return Phaser.Math.Distance.Between(c.x, c.y, p.x, p.y) <= c.r + 16;
   }
 
   private down(p: Phaser.Input.Pointer): void {
@@ -61,7 +61,7 @@ export class TouchControls {
     } else if (this.bId < 0 && this.hit(this.B, p)) {
       this.bId = p.id;
       this.state.b = true;
-    } else if (this.stickId < 0 && p.x < GAME_WIDTH * 0.5) {
+    } else if (this.stickId < 0 && p.x < GAME_WIDTH * 0.5 && p.y > 90) {
       this.stickId = p.id;
       this.origin.set(p.x, p.y);
       this.knob.set(p.x, p.y);
@@ -111,15 +111,33 @@ export class TouchControls {
     };
     btn(this.A, this.state.a, 0x7ee8ff);
     btn(this.B, this.state.b, 0xff9f43);
+    // Symbole: A = Schwimmstoss nach oben, B = Faehigkeit (Blitz)
+    g.lineStyle(7, 0xffffff, 0.85);
+    g.beginPath();
+    g.moveTo(this.A.x - 20, this.A.y + 8);
+    g.lineTo(this.A.x, this.A.y - 14);
+    g.lineTo(this.A.x + 20, this.A.y + 8);
+    g.strokePath();
+    g.fillStyle(0xffffff, 0.85).fillPoints(
+      [
+        new Phaser.Geom.Point(this.B.x + 5, this.B.y - 22),
+        new Phaser.Geom.Point(this.B.x - 13, this.B.y + 3),
+        new Phaser.Geom.Point(this.B.x - 1, this.B.y + 3),
+        new Phaser.Geom.Point(this.B.x - 6, this.B.y + 22),
+        new Phaser.Geom.Point(this.B.x + 14, this.B.y - 5),
+        new Phaser.Geom.Point(this.B.x + 2, this.B.y - 5),
+      ],
+      true,
+    );
     g.fillStyle(0xffffff, 0.3).fillCircle(this.P.x, this.P.y, this.P.r);
     g.fillStyle(0xffffff, 0.8)
-      .fillRect(this.P.x - 8, this.P.y - 9, 5, 18)
-      .fillRect(this.P.x + 3, this.P.y - 9, 5, 18);
+      .fillRect(this.P.x - 10, this.P.y - 11, 6, 22)
+      .fillRect(this.P.x + 4, this.P.y - 11, 6, 22);
     if (this.stickId >= 0) {
       g.lineStyle(3, 0xffffff, 0.4).strokeCircle(this.origin.x, this.origin.y, STICK_R);
       g.fillStyle(0xffffff, 0.5).fillCircle(this.knob.x, this.knob.y, 28);
     } else {
-      g.lineStyle(3, 0xffffff, 0.25).strokeCircle(110, GAME_HEIGHT - 110, STICK_R);
+      g.lineStyle(3, 0xffffff, 0.25).strokeCircle(120, GAME_HEIGHT - 120, STICK_R);
     }
   }
 }

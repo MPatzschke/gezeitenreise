@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, isTouchDevice } from '../config';
 import { synth } from '../audio/synth';
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -52,6 +52,7 @@ export function button(
   onClick: () => void,
   primary = false,
 ): ButtonHandle {
+  h = isTouchDevice ? Math.max(h, 54) : h;
   const bg = scene.add
     .rectangle(0, 0, w, h, primary ? 0xff9f43 : 0x0b4f78, primary ? 1 : 0.9)
     .setStrokeStyle(2, 0xffffff, 0.5);
@@ -72,7 +73,12 @@ export function button(
   c.on('pointerout', () => bg.setScale(1));
   c.on('pointerdown', () => {
     synth.unlock();
-    onClick();
+    bg.setScale(0.96);
+  });
+  // Ausloesen erst beim Loslassen und nur bei kurzem Tippen, damit Wischen (z. B. Figurenauswahl) nichts waehlt.
+  c.on('pointerup', (p: Phaser.Input.Pointer) => {
+    bg.setScale(1);
+    if (p.getDistance() < 14) onClick();
   });
   return { container: c, setText: (t: string) => txt.setText(t) };
 }
