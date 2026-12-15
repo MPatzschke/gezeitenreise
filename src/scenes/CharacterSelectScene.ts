@@ -17,8 +17,8 @@ export class CharacterSelectScene extends Phaser.Scene {
     label(this, GAME_WIDTH / 2, 50, t('menu.character'), 40);
 
     const chars = [...content.characters.values()];
-    const cardW = 250;
-    const gap = 24;
+    const cardW = 290;
+    const gap = 20;
     const stripW = chars.length * (cardW + gap) - gap;
     const startX = Math.max(
       GAME_WIDTH / 2 - ((chars.length - 1) * (cardW + gap)) / 2,
@@ -34,34 +34,34 @@ export class CharacterSelectScene extends Phaser.Scene {
         .setStrokeStyle(selected ? 5 : 2, selected ? 0xffd23f : 0xffffff, selected ? 1 : 0.4);
       const tex = createCharacterTexture(this, c);
       const img = this.add
-        .image(x, 160, tex)
-        .setScale(2.4)
+        .image(x, 128, tex)
+        .setScale(2)
         .setAlpha(unlocked ? 1 : 0.35);
       this.tweens.add({
         targets: img,
-        y: 168,
+        y: 134,
         yoyo: true,
         repeat: -1,
         duration: 1200,
         ease: 'Sine.easeInOut',
       });
-      label(this, x, 235, t(c.nameKey), 30, '#ffd23f');
+      label(this, x, 196, t(c.nameKey), 30, '#ffd23f');
       this.add
-        .text(x, 262, t(c.descKey), {
+        .text(x, 220, t(c.descKey), {
           fontFamily: FONT,
           fontSize: '16px',
           color: '#ffffff',
           align: 'center',
-          wordWrap: { width: cardW - 30 },
+          wordWrap: { width: cardW - 24 },
         })
         .setOrigin(0.5, 0);
       this.add
-        .text(x, 322, `${t('character.ability')}: ${t(c.abilityKey)}`, {
+        .text(x, 304, `${t('character.ability')}: ${t(c.abilityKey)}`, {
           fontFamily: FONT,
           fontSize: '15px',
           color: '#7ee8ff',
           align: 'center',
-          wordWrap: { width: cardW - 30 },
+          wordWrap: { width: cardW - 24 },
         })
         .setOrigin(0.5, 0);
       if (unlocked) {

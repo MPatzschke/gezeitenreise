@@ -22,28 +22,28 @@ export class TitleScene extends Phaser.Scene {
     button(
       this,
       GAME_WIDTH / 2,
-      260,
-      300,
-      60,
+      240,
+      320,
+      62,
       t('menu.play'),
       () => this.scene.start('WorldMap'),
       true,
     );
-    button(this, GAME_WIDTH / 2, 332, 300, 52, t('menu.character'), () =>
+    button(this, GAME_WIDTH / 2, 306, 320, 56, t('menu.character'), () =>
       this.scene.start('CharacterSelect'),
     );
 
-    const diff = button(this, GAME_WIDTH / 2 - 160, 404, 310, 48, '', () => {
+    const diff = button(this, GAME_WIDTH / 2 - 170, 370, 300, 56, '', () => {
       const i = DIFFICULTIES.indexOf(save.data.settings.difficulty);
       save.setDifficulty(DIFFICULTIES[(i + 1) % DIFFICULTIES.length]!);
       refresh();
     });
-    const music = button(this, GAME_WIDTH / 2 + 80, 404, 150, 48, '', () => {
+    const music = button(this, GAME_WIDTH / 2 + 60, 370, 150, 56, '', () => {
       save.toggle('music');
       synth.applyMusic();
       refresh();
     });
-    const sfx = button(this, GAME_WIDTH / 2 + 240, 404, 150, 48, '', () => {
+    const sfx = button(this, GAME_WIDTH / 2 + 220, 370, 150, 56, '', () => {
       save.toggle('sfx');
       refresh();
     });
@@ -57,20 +57,71 @@ export class TitleScene extends Phaser.Scene {
     };
     refresh();
 
-    button(this, GAME_WIDTH / 2, 466, 300, 44, t('menu.feedback'), () => openFeedback('allgemein'));
+    button(this, GAME_WIDTH / 2, 434, 320, 56, t('menu.feedback'), () => openFeedback('allgemein'));
+
+    // Vollbild (Android/Desktop; iPhone-Safari kann das nicht, dort hilft "Zum Home-Bildschirm")
+    if (this.scale.fullscreen.available) {
+      const fs = this.add
+        .rectangle(GAME_WIDTH - 46, 46, 56, 56, 0x0b4f78, 0.9)
+        .setStrokeStyle(2, 0xffffff, 0.5)
+        .setInteractive({ useHandCursor: true });
+      this.add
+        .graphics()
+        .lineStyle(4, 0xffffff, 0.9)
+        .strokePoints(
+          [
+            [GAME_WIDTH - 62, 38],
+            [GAME_WIDTH - 62, 30],
+            [GAME_WIDTH - 54, 30],
+          ].map(([x, y]) => new Phaser.Math.Vector2(x, y)),
+        )
+        .strokePoints(
+          [
+            [GAME_WIDTH - 30, 38],
+            [GAME_WIDTH - 30, 30],
+            [GAME_WIDTH - 38, 30],
+          ].map(([x, y]) => new Phaser.Math.Vector2(x, y)),
+        )
+        .strokePoints(
+          [
+            [GAME_WIDTH - 62, 54],
+            [GAME_WIDTH - 62, 62],
+            [GAME_WIDTH - 54, 62],
+          ].map(([x, y]) => new Phaser.Math.Vector2(x, y)),
+        )
+        .strokePoints(
+          [
+            [GAME_WIDTH - 30, 54],
+            [GAME_WIDTH - 30, 62],
+            [GAME_WIDTH - 38, 62],
+          ].map(([x, y]) => new Phaser.Math.Vector2(x, y)),
+        );
+      fs.on('pointerup', () => {
+        synth.unlock();
+        if (this.scale.isFullscreen) this.scale.stopFullscreen();
+        else {
+          this.scale.startFullscreen();
+          // Querformat sperren, wo der Browser das erlaubt (Android)
+          const o = screen.orientation as ScreenOrientation & {
+            lock?: (o: string) => Promise<void>;
+          };
+          o.lock?.('landscape').catch(() => {});
+        }
+      });
+    }
 
     this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT - 34, t('legal.age'), {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT - 40, t('legal.age'), {
         fontFamily: FONT,
-        fontSize: '13px',
+        fontSize: '16px',
         color: '#9fd6ea',
       })
       .setOrigin(0.5, 1);
     this.legalLinks();
     this.add
-      .text(12, GAME_HEIGHT - 12, t('game.testVersion', { v: __APP_VERSION__ }), {
+      .text(14, GAME_HEIGHT - 14, t('game.testVersion', { v: __APP_VERSION__ }), {
         fontFamily: FONT,
-        fontSize: '13px',
+        fontSize: '16px',
         color: '#ffd23f',
       })
       .setOrigin(0, 1);
@@ -91,14 +142,17 @@ export class TitleScene extends Phaser.Scene {
     if (SHOP_ENABLED) links.push(['legal.withdrawal', 'widerruf']);
     links.forEach(([key, page], i) => {
       const txt = this.add
-        .text(GAME_WIDTH - 12 - i * 110, GAME_HEIGHT - 12, t(key), {
+        .text(GAME_WIDTH - 16 - i * 130, GAME_HEIGHT - 14, t(key), {
           fontFamily: FONT,
-          fontSize: '14px',
+          fontSize: '18px',
           color: '#7ee8ff',
         })
         .setOrigin(1, 1)
+        .setPadding(10, 12, 10, 4)
         .setInteractive({ useHandCursor: true });
-      txt.on('pointerdown', () => window.open(`${base}legal/${page}.html`, '_blank', 'noopener'));
+      txt.on('pointerup', (p: Phaser.Input.Pointer) => {
+        if (p.getDistance() < 14) window.open(`${base}legal/${page}.html`, '_blank', 'noopener');
+      });
     });
   }
 }

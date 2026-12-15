@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { synth } from '../audio/synth';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, isTouchDevice } from '../config';
 import { content, contentUrl } from '../content/store';
 import type { Character, Episode } from '../content/schemas';
 import { createAbility } from '../core/abilities';
@@ -564,6 +564,11 @@ export class LevelScene extends Phaser.Scene {
     track('respawn', { episode: this.episode.id });
   }
 
+  /** Von aussen (Hintergrund, Hochformat): pausieren, wenn das Level gerade laeuft. */
+  autoPause(): void {
+    if (this.scene.isActive()) this.pauseGame();
+  }
+
   private pauseGame(): void {
     if (this.finished) return;
     this.scene.launch('Pause', { episodeId: this.episode.id });
@@ -671,11 +676,7 @@ export class LevelScene extends Phaser.Scene {
     for (const h of this.hints) {
       if (Phaser.Math.Distance.Between(px, py, h.x, h.y) < 170) {
         const touchKey = `${h.key}.touch`;
-        hint = t(
-          this.touch.state && this.sys.game.device.input.touch && i18n.has(touchKey)
-            ? touchKey
-            : h.key,
-        );
+        hint = t(this.touch.state && isTouchDevice && i18n.has(touchKey) ? touchKey : h.key);
         break;
       }
     }

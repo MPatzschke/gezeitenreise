@@ -1,0 +1,25 @@
+{
+  "name": "Gezeitenreise",
+  "short_name": "Gezeitenreise",
+  "description": "Eine Reise durch die Weltmeere - Unterwasser-Jump-and-Run",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "lang": "de",
+  "background_color": "#04283f",
+  "theme_color": "#04283f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

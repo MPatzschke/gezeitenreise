@@ -68,20 +68,24 @@ export class WorldMapScene extends Phaser.Scene {
       const prog = ep ? save.data.progress[ep.id] : undefined;
       const open = ep && isEpisodeUnlocked(n, save.data);
       const color = !ep ? 0x3a5a70 : prog?.completed ? 0xffd23f : open ? 0x7ee8ff : 0x888888;
-      const node = this.add.circle(p.x, p.y, 20, color, 1).setStrokeStyle(3, 0xffffff, 0.8);
-      label(this, p.x, p.y, String(n), 18, '#10222f');
+      const node = this.add.circle(p.x, p.y, 26, color, 1).setStrokeStyle(3, 0xffffff, 0.8);
+      label(this, p.x, p.y, String(n), 22, '#10222f');
       if (ep) {
-        node.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
-          synth.unlock();
-          if (this.selected === n) this.start();
-          else this.select(n);
-        });
+        // Grosse Tippflaeche (Daumen), ausgeloest beim Loslassen nach kurzem Tippen
+        node
+          .setInteractive(new Phaser.Geom.Circle(26, 26, 40), Phaser.Geom.Circle.Contains)
+          .on('pointerdown', () => synth.unlock())
+          .on('pointerup', (ptr: Phaser.Input.Pointer) => {
+            if (ptr.getDistance() >= 14) return;
+            if (this.selected === n) this.start();
+            else this.select(n);
+          });
         const stars = prog?.stars ?? 0;
-        label(this, p.x, p.y + 36, '★'.repeat(stars) + '☆'.repeat(3 - stars), 16, '#ffd23f');
+        label(this, p.x, p.y + 44, '★'.repeat(stars) + '☆'.repeat(3 - stars), 18, '#ffd23f');
       }
     });
 
-    this.marker = this.add.circle(0, 0, 28).setStrokeStyle(4, 0xffffff, 1);
+    this.marker = this.add.circle(0, 0, 34).setStrokeStyle(4, 0xffffff, 1);
     this.tweens.add({ targets: this.marker, scale: 1.2, yoyo: true, repeat: -1, duration: 700 });
     this.title = this.add
       .text(GAME_WIDTH / 2, 370, '', {
@@ -101,11 +105,11 @@ export class WorldMapScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.select(this.selected);
 
-    button(this, 110, GAME_HEIGHT - 40, 190, 44, t('menu.back'), () => this.scene.start('Title'));
-    button(this, 320, GAME_HEIGHT - 40, 190, 44, t('menu.character'), () =>
+    button(this, 110, GAME_HEIGHT - 40, 190, 54, t('menu.back'), () => this.scene.start('Title'));
+    button(this, 320, GAME_HEIGHT - 40, 190, 54, t('menu.character'), () =>
       this.scene.start('CharacterSelect'),
     );
-    button(this, GAME_WIDTH / 2 + 40, GAME_HEIGHT - 40, 190, 44, t('menu.feedback'), () => {
+    button(this, GAME_WIDTH / 2 + 40, GAME_HEIGHT - 40, 190, 54, t('menu.feedback'), () => {
       const ep = episodeByNumber(this.selected);
       openFeedback(ep?.id ?? 'karte');
     });
